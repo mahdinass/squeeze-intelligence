@@ -8,7 +8,8 @@ import numpy as np
 import pandas as pd
 
 from squeeze import stock_model
-from squeeze.stock_model import load, wide
+from squeeze.detected import stock_moves
+from squeeze.stock_model import adjust_interest, later_splits, load, wide
 
 START = pd.Timestamp("2024-01-01")
 FEATURES = ["short_change_1", "short_share_5d"]
@@ -51,6 +52,16 @@ def market(close: pd.Series, weeks: pd.DatetimeIndex) -> dict:
     }
 
 
+def large_rises(rows: pd.DataFrame, prices: pd.DataFrame, reports: pd.DataFrame) -> list[dict]:
+    days = pd.DatetimeIndex(prices.loc[prices["symbol"] == "SPY", "date"].sort_values())
+    prices = prices[prices["symbol"].isin(set(rows["symbol"]))]
+    close = wide(prices, "close").reindex(days)
+    from_sec = sorted(set(prices.loc[prices["source"] == "sec", "symbol"]))
+    close[from_sec] = close[from_sec].ffill(limit=5)  # as in stock_model.build
+    factor = later_splits(wide(prices, "split")).reindex(days)
+    return stock_moves(rows, close, adjust_interest(reports, factor), START)
+
+
 def main() -> None:
     prices = load("prices")
     spy = prices[prices["symbol"] == "SPY"].set_index("date")["close"].sort_index()
@@ -59,7 +70,6 @@ def main() -> None:
     table = stock_model.forecast("rise", include_final_test=True, end=end, names=("price",))
     rows = rows[(rows.index >= stock_model.FIRST_FOLD) & (rows.index < end)]
     table[FEATURES] = rows[FEATURES].to_numpy()
-    table["squeeze"] = rows["squeeze"].to_numpy()
     table["short_share_5d"] = table["short_share_5d"].where(table["short_share_5d"] > 0)
     table["short_change_1"] = np.exp(table["short_change_1"]) - 1
     table = table[table.index >= START]
@@ -81,7 +91,6 @@ def main() -> None:
             "d": packed(whole(cover[symbol].where(chance.notna()), 10)),
             "h": packed(whole(part["short_change_1"], 100)),
             "v": packed(whole(part["short_share_5d"], 100)),
-            "s": [int(i) for i in np.flatnonzero(part["squeeze"] == 1)],
         }
     # A dated record of each new week, saved before the outcome is known: the only fair test left.
     latest = table[table.index == weeks[-1]]
@@ -95,8 +104,10 @@ def main() -> None:
         "weeks": [f"{w:%Y-%m-%d}" for w in weeks],
         "typical": round(float(table["calibrated|price"].median() * 1e4)),
         "market": market(spy, weeks),
+        "days": [f"{d:%Y-%m-%d}" for d in spy.index[spy.index >= START]],
         "reliability": json.loads(Path("results/reliability.json").read_text())["stocks"],
         "trading": TRADING,
+        "moves": large_rises(rows, prices, reports),
         "companies": companies,
     }
     text = json.dumps(payload, separators=(",", ":"), allow_nan=False)

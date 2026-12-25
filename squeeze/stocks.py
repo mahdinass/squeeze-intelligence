@@ -7,6 +7,7 @@
 """
 
 import datetime as dt
+import http.client
 import json
 import os
 import time
@@ -66,7 +67,7 @@ def fetch(url: str, path: Path, agent: str = "Mozilla/5.0", refresh: bool = Fals
             if error.code in (403, 404):
                 return False
             time.sleep(2**attempt)
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.IncompleteRead):  # includes connections cut off halfway
             time.sleep(2**attempt)
     raise OSError(f"could not download {url}")
 

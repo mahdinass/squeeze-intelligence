@@ -1,22 +1,42 @@
 # Squeeze intelligence
 
-Can we see squeezes coming? This project studies price moves that are amplified by traders forced to
-close positions, in heavily shorted US stocks and in BTC, ETH and SOL perpetual futures.
+**Detects squeezes and tells them apart from ordinary large moves**, in heavily shorted US stocks and in
+BTC, ETH and SOL perpetual futures.
 
-It is research, not trading advice. No result here has been shown to make money.
+In a squeeze, a price move forces traders to close positions, which pushes the price further. From the
+price alone it looks like any other jump. This project checks what positions did at the same time.
 
-## Result
+## How a move is classified
 
-**An honest risk gauge, not a trading signal.** The stated chances of large moves matched what happened on
-two unseen years, in both markets. Market regimes did not improve the forecasts. Short interest helps
-tell which rises come with short sellers buying back, but not which stocks will rise. Simple trading
-rules made no profit that can be told apart from luck.
+| Market | What counts as a large move | It is a squeeze when | Otherwise |
+|---|---|---|---|
+| US stocks | A heavily shorted company rises 25% within ten trading days | Shares sold short fall by at least 15% | Some covering, no covering, or no count yet |
+| Crypto | An hourly move over twice the normal size | Positions close unusually fast **and** orders are one-sided | Partial match or ordinary move |
 
-A planned search for a [trading signal](docs/signal-plan.md) found one lead and no proven signal: coins
-rebound more after forced selling than after other large falls.
+The dashboard has three views:
 
-Read the [report](docs/report.md). To open the dashboard, run `scripts/update.sh` and then open
-`dashboard/index.html` in a browser.
+- **Detector:** every large move since 2023 (crypto) or 2024 (stocks), its class, and the evidence for it
+- **Watchlist:** what is most at risk of a large move now
+- **Track record:** how often the forecasts and the classes were right
+
+To open it, run `scripts/update.sh` and then open `dashboard/index.html` in a browser.
+
+## How well it works
+
+- **Classifying:** 38% of the crypto moves we call squeezes were among the most forced quarter of large
+  moves (32 to 45), against 24% of ordinary ones. The signal is real but far from certain. For stocks,
+  short interest shows directly whether short sellers bought back, but only weeks later.
+- **Forecasting:** the stated chances of large moves matched what happened on two unseen years, in both
+  markets. Most alarms are still false.
+- **Market regimes** did not improve the forecasts.
+
+Read the [report](docs/report.md) for the full answer.
+
+**A possible use:** coins rebound more after forced selling than after other large falls. We tested this
+and eleven other [trading ideas](docs/signal-plan.md), and none is proven. Paid data on share borrowing fees might help
+with stocks. This is research, not trading advice.
+
+## Questions behind it
 
 | Phase | Markets | Question |
 |---|---|---|
@@ -43,6 +63,7 @@ pip install -e ".[dev]"
 
 python scripts/build_dataset.py         # downloads about 8,000 small files, once
 python scripts/compare_definitions.py   # which rule finds forced moves?
+python scripts/check_classes.py         # how often was each class really forced?
 python scripts/run_baselines.py         # forecasts 1, 4 and 24 hours ahead, scored on 2024
 python scripts/squeeze_or_ordinary.py   # squeeze or ordinary large move?
 python scripts/walk_forward.py          # forecasts for mid-2022 to 2024, a few minutes
@@ -89,6 +110,7 @@ the SEC and Yahoo, and is stored in `data/`, which is not committed.
 
 - `squeeze/data.py`: download and clean the data, one hourly table per coin
 - `squeeze/labels.py`: what counts as a squeeze, and what we forecast
+- `squeeze/detected.py`: sorts every large move into squeezes and other moves, for the dashboard
 - `squeeze/features.py`: forecast inputs, using only past data
 - `squeeze/regimes.py`: market regimes, from simple rules and a statistical model
 - `squeeze/pipeline.py`: forecasts that only learn from the past

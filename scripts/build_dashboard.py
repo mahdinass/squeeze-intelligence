@@ -14,8 +14,9 @@ import numpy as np
 import pandas as pd
 
 from squeeze import data
+from squeeze.detected import crypto_moves
 from squeeze.features import price_features
-from squeeze.labels import describe_hour, large_move, onsets, strict_squeeze_signal
+from squeeze.labels import large_move, strict_squeeze_signal
 from squeeze.pipeline import EMBARGO, build_inputs, folds, new_model, targets, walk_forward
 
 START, END = pd.Timestamp("2023-01-01"), data.load("BTC", True).index[-1].floor("D")
@@ -77,7 +78,6 @@ def past_year_rank(series: pd.Series) -> pd.Series:
 
 def coin_payload(coin: str, forecasts: pd.DataFrame) -> dict:
     table = data.load(coin, include_final_test=True)
-    hour = describe_hour(table)
     log_oi = np.log(table["open_interest"].ffill(limit=6))
     ranks = pd.DataFrame(
         {
@@ -101,10 +101,7 @@ def coin_payload(coin: str, forecasts: pd.DataFrame) -> dict:
         steps = view[[f"{name}:{d}" for d in DRIVERS]].fillna(0) / 0.15
         letters = (steps.round().clip(-12, 12) + ord("m")).astype(int).to_numpy()
         payload[f"{name}Why"] = "".join(map(chr, letters.ravel()))
-    signals = {n: onsets(rule(hour, d))[START:] for n, (rule, d) in EVENTS.items()}
-    payload["events"] = {
-        n: [int((t - START) / pd.Timedelta("1h")) for t in s.index[s]] for n, s in signals.items()
-    }
+    payload["moves"] = crypto_moves(table, START)
     return payload
 
 

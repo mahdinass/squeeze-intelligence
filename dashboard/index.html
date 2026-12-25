@@ -4,263 +4,480 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Squeeze monitor</title>
-<meta name="claude:search" content="A market risk dashboard for US stocks that are heavily sold short and for Bitcoin, Ether and Solana. For stocks, pick a week to see which companies were most likely to jump 25% within two weeks. For crypto, pick a coin, drag through price history since 2023, and see the market regime, positioning pressure and the estimated chance of a large move or squeeze in the next four hours, with the reasons behind it and a track record. Dark blue title band, white panels, one large price chart. Also: market regime monitor, volatility risk gauge, market replay.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<meta name="claude:search" content="A squeeze detector and classifier for heavily shorted US stocks and for Bitcoin, Ether and Solana. Every large move is sorted into squeeze, partial or ordinary, with the evidence shown. Filter by month, open a move to see price beside positions closing, check a watchlist of what is most at risk now, and read the track record. Yellow title band on white, with one large chart. Also: short squeeze scanner, risk gauge, liquidation monitor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--band:light-dark(#0b1f4b,#070f26);--bg:light-dark(#eceff7,#0b1533);--panel:light-dark(#ffffff,#111d42);--ink:light-dark(#101a33,#eef2ff);--soft:light-dark(#53607d,#a8b4d6);--line:light-dark(#d5dbea,#26345f);--accent:light-dark(#d30f58,#ff5c97);--price:light-dark(#257de0,#5aa5f5);--up:light-dark(#257de0,#338ced);--flat:light-dark(#b4bccf,#53618a);--down:light-dark(#f47230,#e76624)}
+/* Yellow marks a detected squeeze, like a highlighter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#f4f4f4);--soft:light-dark(#595959,#b0b0b4);--line:light-dark(#dedede,#3b3b3f);--tint:light-dark(#f4f4f4,#29292c);
+--mark:light-dark(#ffe14d,#665600);--markink:light-dark(#000,#fff);--band:light-dark(#ffe14d,#4a3f00);
+--other:light-dark(#c4c4c4,#5b5b60);--up:light-dark(#1f5fd0,#4f8df0);--down:light-dark(#d4410b,#e8683a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
-h1{font-size:clamp(24px,3.6vw,40px);text-wrap:balance;max-width:26ch}
-h2{font-size:20px}
-p{margin:0;max-width:68ch}
-header{background:var(--band);color:#fff;padding:20px max(4vw,16px) 24px}
-header p{color:#c9d4f2;margin-top:10px}
-.wrap{max-width:1240px;margin:auto}
-.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
-.name{font-weight:700}
-button{font:500 16px/1 "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px;cursor:pointer}
-header button{border-color:#4a5d92}
-button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-header button[aria-pressed=true]{background:#fff;color:#0b1f4b;border-color:#fff}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.set{display:flex;flex-wrap:wrap;gap:8px}
-main{padding:16px max(4vw,16px) 48px}
-section{background:var(--panel);border-radius:8px;padding:20px;margin-bottom:16px}
-.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:8px}
-.note{color:var(--soft);font-size:14px}
-svg{display:block;width:100%;touch-action:pan-y;user-select:none}
-svg text{font:13px "Red Hat Text",system-ui,sans-serif;fill:var(--soft)}
-#chart{height:clamp(300px,44vh,430px);cursor:crosshair}
-input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}
-.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
-.risks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.risks button{display:block;height:auto;padding:14px;text-align:start;line-height:1.35}
-.risks button[aria-pressed=true]{background:transparent;color:inherit;border:2px solid var(--accent);padding:13px}
-.risks .big{display:block;font-size:clamp(26px,3.4vw,38px);margin:8px 0 2px}
-.risks small{font-size:14px;color:var(--soft)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.two section{margin:0}
-.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.6em;gap:12px;align-items:center;padding:7px 0}
-.row b{font-weight:500;text-align:end;font-variant-numeric:tabular-nums}
-.track{position:relative;height:14px;background:var(--bg);border-radius:4px}
-.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--price)}
-.track.mid::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--soft)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:end}
-th{font-weight:500;color:var(--soft);font-size:14px}
-th:first-child,td:first-child{text-align:start;padding-inline-start:0}
-input:not([type=range]){font:16px "Red Hat Text",system-ui,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-inline-start:8px}
-#sTable button{all:unset;cursor:pointer;display:block;min-height:28px}#sTable button:focus-visible{outline:3px solid var(--accent)}#sTable button b{display:block;font-weight:700}#sTable button span{font-size:14px;color:var(--soft)}#sTable tr[aria-selected=true]{background:var(--bg)}
 [hidden]{display:none!important}
-ul{margin:10px 0 0;padding-inline-start:20px;max-width:70ch}li{margin-bottom:6px}
-@media(max-width:820px){.risks,.two{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}section{padding:16px}}
-@media(max-width:600px){.wide{display:none}table{font-size:14px}th,td{padding:8px 4px}.row{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;gap:8px}}
+::selection{background:var(--mark);color:var(--markink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.06;font-weight:700;font-stretch:84%;letter-spacing:-.01em;text-wrap:balance;max-width:30ch}
+h2{font-size:24px;line-height:1.15;font-weight:700;font-stretch:88%}
+h3{font-size:17px;line-height:1.3;font-weight:650}
+p{max-width:66ch}
+.soft{color:var(--soft)}.small{font-size:14px}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:max(3vw,16px)}
+
+header{background:var(--band);color:var(--markink)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 32px;padding-block:10px}
+.name{font-weight:750;font-stretch:84%;font-size:20px}
+nav{display:flex;gap:24px;flex:1}
+nav a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;border-block:3px solid transparent;white-space:nowrap}
+nav a:hover{border-bottom-color:color-mix(in srgb,currentColor 35%,transparent)}
+nav a[aria-current]{font-weight:650;border-bottom-color:currentColor}
+
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn,select,input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px}
+.btn:hover,select:hover{border-color:var(--soft)}
+.btn:disabled{opacity:.4;cursor:default}
+input[type=search]{width:100%}
+:focus-visible{outline:3px solid var(--up);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{min-height:42px;border:0;background:var(--bg);padding:0 14px}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button:hover{background:var(--tint)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline-offset:-4px}
+header .seg{border-color:currentColor}header .seg button{background:transparent}header .seg button+button{border-color:currentColor}
+header .seg button[aria-pressed=true]{background:var(--markink);color:var(--band)}
+
+.head{padding-block:clamp(24px,3.4vw,44px) 20px;display:grid;gap:12px}
+.head p{padding-bottom:4px}@media(min-width:901px){.head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:end}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:16px}
+.filters label{display:flex;align-items:center;gap:8px}
+.filters .find{flex:1 1 180px;max-width:280px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(24px,3vw,48px);align-items:start;padding-bottom:48px}
+.detail{position:sticky;top:16px}
+.detail h2{margin-bottom:4px}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:14px;color:var(--soft);text-align:end;padding:6px 8px;border-bottom:1px solid var(--ink);vertical-align:bottom;line-height:1.25}
+td{text-align:end;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:start;padding-inline-start:10px;white-space:normal}
+.pick tbody tr{cursor:pointer}
+.pick tbody tr:hover{background:var(--tint)}
+.pick tbody tr[aria-selected=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--ink)}
+.pick.squeeze tbody tr[aria-selected=true]{background:var(--mark);color:var(--markink);box-shadow:none}
+.pick.squeeze tr[aria-selected=true] .soft{color:inherit}
+.pick td button{all:unset;cursor:pointer;display:block;width:100%}
+.pick td button:focus-visible{outline:3px solid var(--up);outline-offset:4px}
+.pick b{font-weight:650}
+.pick .soft{display:block;font-size:14px;line-height:1.3}
+.tag{display:inline-block;font-size:14px;line-height:1.3;padding:2px 8px;border-radius:4px;border:1px solid var(--soft);white-space:nowrap}
+.tag.squeeze{background:var(--mark);border-color:var(--mark);color:var(--markink);font-weight:600}.tag.ordinary{background:var(--tint);border-color:var(--tint)}.tag.waiting{border-style:dashed}
+.detail .tag{margin-bottom:8px;font-size:16px}
+.checks{display:grid;gap:4px;margin:18px 0 10px}
+.check{display:grid;grid-template-columns:20px minmax(0,13em) minmax(0,1fr) minmax(5.5em,auto);gap:12px;align-items:center;padding:5px 0}
+.check svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5}.check .no{color:var(--soft)}
+.check .n{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+.more{margin-top:12px}
+.empty{padding:24px 10px;color:var(--soft)}
+.tri{width:10px;height:10px;margin-inline-end:6px}
+.tri.up{fill:var(--up)}.tri.down{fill:var(--down)}
+.key{display:inline-flex;vertical-align:bottom;align-items:center;margin-inline-end:16px}
+.swatch{width:14px;height:14px;background:var(--mark);margin-inline-end:6px}
+
+.plot{position:relative;margin-top:14px}
+svg.chart{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+svg.chart text{font:13px Archivo,Arial,sans-serif;fill:var(--soft);font-variant-numeric:tabular-nums}
+svg.chart text.t{fill:var(--ink);font-size:14px;font-weight:600}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:4px;padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;z-index:2}
+.tip b{font-weight:650}
+
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 14px}
+.facts dt{font-size:14px;color:var(--soft);line-height:1.3}
+.facts dd{margin:0 0 2px;font-size:clamp(20px,2vw,26px);font-weight:650;font-stretch:88%;line-height:1.15}
+dl{margin:0}
+
+.months{display:flex;height:132px;gap:2px;align-items:stretch;border-bottom:1px solid var(--line)}
+.months button{all:unset;cursor:pointer;flex:1;display:grid;position:relative}
+.months button:hover{background:var(--tint)}
+.months button[aria-pressed=true]{background:var(--mark)}
+.months button:focus-visible{outline:3px solid var(--up);outline-offset:-1px}
+.months span{align-self:end;display:flex;flex-direction:column;gap:1px;width:100%;height:100%;justify-content:end}
+.months i{display:block;width:100%;background:var(--other)}.months i.s{background:var(--ink)}.months [aria-pressed=true] i.s{background:var(--markink)}
+.years{display:flex;font-size:14px;color:var(--soft);margin-top:4px}
+
+.grid4{display:grid;grid-template-columns:minmax(64px,1.1fr) repeat(4,minmax(0,1.5fr));gap:2px;margin-bottom:28px}
+.grid4>*{padding:10px 12px}
+.grid4 .h{font-size:14px;color:var(--soft);align-self:end;line-height:1.25}
+.grid4 .c{font-weight:650;align-self:center;padding-inline-start:0}
+.grid4 button{border:0;border-radius:4px;background:var(--tint);text-align:start;line-height:1.25;min-height:64px}
+.grid4 button:hover{outline:1px solid var(--soft)}
+.grid4 button b{display:block;font-size:20px;font-weight:650;font-stretch:88%}
+.grid4 button span{font-size:14px}
+.grid4 button[aria-pressed=true]{outline:3px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,64px);padding-bottom:48px;align-items:start}
+.stack{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4em;gap:12px;align-items:center;padding:6px 0}
+.bar .n{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.rail{position:relative;height:12px;background:var(--tint);border-radius:2px}
+.rail i{position:absolute;inset-block:0;background:var(--ink);border-radius:2px}
+.rail i.r{background:var(--soft);height:2px;inset-block:5px}
+.rail i.dot{width:12px;height:12px;border-radius:6px;margin-inline-start:-6px;box-shadow:0 0 0 2px var(--bg)}
+.rail i.ring{background:var(--bg);border:3px solid var(--ink)}
+.rail u{position:absolute;inset-block:-6px;width:1px;background:var(--ink)}
+
+.rail i.grey{background:var(--other)}.rail i.neg{background:var(--down)}.rail i.pos{background:var(--up)}.rail i.hl{background:var(--mark);box-shadow:inset 0 0 0 1px var(--ink)}
+ul{margin:0;padding-inline-start:1.2em;columns:2 340px;column-gap:clamp(28px,4vw,64px)}li{margin-bottom:8px;break-inside:avoid}
+#v-track-record .head{padding-bottom:36px}
+input[type=range]{width:100%;accent-color:var(--ink);height:44px;margin:0}
+footer{border-top:1px solid var(--line);padding-block:20px 40px}
+
+@media(max-width:900px){
+.split{grid-template-columns:minmax(0,1fr)}.detail{position:static;order:-1;scroll-margin-top:12px}
+.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:100%;overflow-x:auto;gap:20px;scrollbar-width:none}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.months{height:104px;gap:1px}
+.grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.grid4 .h{display:none}.grid4 .c{grid-column:1/-1;padding:10px 0 0}.grid4 button small{display:block!important}
+.bar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.4em}
+.wide{display:none}td,th{padding-inline:5px}.check{grid-template-columns:20px minmax(0,1fr) auto}.check .rail{grid-column:2/-1;grid-row:2}#qClass{display:grid;grid-template-columns:1fr 1fr;width:100%}#qClass button{border:0}}
+.grid4 button small{display:none;font-size:14px;color:var(--soft)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="bar"><span class="name">Squeeze monitor</span><div class="set" id="markets" role="group" aria-label="Market"><button type="button" data-v="stocks">US stocks</button><button type="button" data-v="crypto">Crypto</button></div></div>
-  <div data-market="crypto" hidden><h1 id="headline">Loading market history</h1><p id="sub"></p></div>
-  <div data-market="stocks"><h1 id="sHeadline">Loading market history</h1><p id="sSub"></p></div>
+  <span class="name">Squeeze monitor</span>
+  <nav aria-label="Views"><a href="#detector">Detector</a><a href="#watchlist">Watchlist</a><a href="#track-record">Track record</a></nav>
+  <div class="seg" id="market" role="group" aria-label="Market"><button type="button" data-v="stocks">US stocks</button><button type="button" data-v="crypto">Crypto</button></div>
 </div></header>
-<main class="wrap" data-market="stocks">
-  <section>
-    <div class="top"><h2>Most likely to jump in the next two weeks</h2><span class="note" id="sWeek"></span></div>
-    <input type="range" id="sWhen" aria-label="Replay week" min="0" step="1">
-    <p class="note">Heavily shorted companies, ranked by the estimated chance that the price gets 25% higher within ten trading days. Select one to see its history.</p>
-    <table id="sTable"><thead><tr><th>Company</th><th>Price</th><th>Chance</th><th>Days to buy back</th><th class="wide">Shares short, change</th><th class="wide">Short share of trading</th></tr></thead><tbody></tbody></table>
-    <button type="button" id="sMore" style="margin-top:12px"></button>
-  </section>
-  <section>
-    <div class="top"><h2 id="sName"></h2><label class="note">Find a company <input id="sFind" list="sList" autocomplete="off" placeholder="Ticker or name"></label><datalist id="sList"></datalist></div>
-    <svg id="sChart" role="img" aria-label="Weekly price of the selected company with market regimes" style="height:300px;cursor:crosshair"></svg>
-    <svg id="sRisk" role="img" aria-label="History of the chance of a jump" style="height:130px;margin-top:12px;cursor:crosshair"></svg>
-    <p id="sFacts" style="margin:12px 0"></p>
-    <div class="key"><span><i style="background:var(--up)"></i>Rising stock market</span><span><i style="background:var(--down)"></i>Falling</span><span>Full height: volatile. Half height: calm.</span><span>▲ short squeeze began within two weeks</span></div>
-  </section>
-  <section>
-    <h2>Track record on 2025 and 2026</h2>
-    <table><thead><tr><th>Forecast level</th><th>Forecast</th><th>Happened</th></tr></thead><tbody id="sRecord"></tbody></table>
-    <ul>
-      <li>These are risk estimates, not buy signals. A company that can jump 25% can also fall that much.</li>
-      <li>The estimate comes from price and trading volume. Short selling data picks the list of companies, but adding it to the model hardly improved the estimates.</li>
-      <li id="sTrade"></li>
-      <li>A short squeeze here is a 25% rise while the number of shares short falls by at least 15%. That is only known weeks later.</li>
-      <li>Short interest is counted twice a month and published over a week late, so the figures can be weeks old.</li>
-    </ul>
-  </section>
-  <p class="note">Data: FINRA short interest and short volume, Yahoo prices, and SEC prices for many delisted companies. Prices are adjusted for splits. Each estimate comes from models trained only on earlier data.</p>
-</main>
-<main class="wrap" data-market="crypto" hidden>
-  <div class="set" id="coins" role="group" aria-label="Coin" style="margin-bottom:16px"></div>
-  <section>
-    <div class="top"><h2 id="chartTitle">Price and market regime</h2><div class="set" id="spans" role="group" aria-label="Time span"></div></div>
-    <svg id="chart" role="img" aria-label="Price with market regimes and squeezes"></svg>
-    <input type="range" id="when" aria-label="Replay time" min="0" step="1">
-    <div class="key"><span><i style="background:var(--up)"></i>Rising market</span><span><i style="background:var(--flat)"></i>Sideways</span><span><i style="background:var(--down)"></i>Falling</span><span>Full height: volatile. Half height: calm.</span><span>▲ short squeeze &nbsp;▼ long squeeze</span></div>
-  </section>
-  <section>
-    <h2>Estimated chance in the next four hours</h2>
-    <p class="note">Select one to see its history and what is behind it.</p>
-    <div class="risks" id="risks" role="group" aria-label="Event"></div>
-    <svg id="riskChart" height="150" role="img" aria-label="History of the selected estimate" style="margin-top:16px;height:150px"></svg>
-  </section>
-  <div class="two" style="margin-bottom:16px">
-    <section><h2 id="whyTitle">What is behind it</h2><p class="note">Pushes from the linear half of the model, compared with an average hour. Right raises the chance, left lowers it.</p><div id="why" style="margin-top:10px"></div></section>
-    <section><h2>Pressure building up</h2><p class="note">Position within the past year or so: 0 is the lowest, 100 the highest.</p><div id="pressure" style="margin-top:10px"></div><p class="note" id="pressureNote" style="margin-top:8px"></p></section>
+<main class="wrap">
+
+<section id="v-detector">
+  <div class="head"><h1 id="qTitle">Loading squeezes</h1><p id="qRule"></p></div>
+  <div class="months" id="qMonths" role="group" aria-label="Large moves per month. Select a month to filter the list."></div>
+  <div class="years" id="qYears" aria-hidden="true"></div>
+  <p class="small soft" style="margin-top:6px"><span class="key"><i class="swatch" style="background:var(--ink)"></i>Squeezes</span><span class="key"><i class="swatch" style="background:var(--other)"></i>Other large moves</span>Select a month to filter.</p>
+  <div class="filters">
+    <div class="seg" id="qClass" role="group" aria-label="Class"></div>
+    <select id="qKind" aria-label="Direction"><option value="">Up and down</option><option value="short">Up only</option><option value="long">Down only</option></select>
+    <select id="qCoin" aria-label="Coin"><option value="">All coins</option><option value="BTC">Bitcoin</option><option value="ETH">Ether</option><option value="SOL">Solana</option></select>
+    <select id="qSort" aria-label="Order"><option value="t">Latest first</option><option value="move">Largest price move</option><option value="positions">Most positions closed</option></select>
+    <input class="find" type="search" id="qFind" placeholder="Company or ticker" aria-label="Find a company">
+    <button type="button" class="btn" id="qClear"></button>
   </div>
-  <section>
-    <div class="top"><h2>Track record on 2025 and 2026</h2></div>
-    <p id="recordText"></p>
-    <table><thead><tr><th>Forecast level</th><th>Forecast</th><th>Happened</th></tr></thead><tbody id="record"></tbody></table>
-    <ul>
-      <li>These are risk estimates, not buy or sell signals. Simple trading rules built on them did not make money that can be told apart from luck.</li>
-      <li>Even at the highest level, most alarms are followed by nothing.</li>
-      <li>Market regimes are shown for context. They did not improve the forecasts. Positioning may help slightly, but the final test did not confirm it.</li>
-      <li>A squeeze here is a large move with positions closing and one-sided orders. It resembles a forced move, but that can't be proven.</li>
-      <li>A large hourly move is more than twice the usual size for the past 30 days. Within a day of such a move, the estimate is for another one and has not been tested.</li>
+  <div class="split">
+    <div><table class="pick" id="qTable"><thead></thead><tbody></tbody></table><p class="empty" id="qEmpty" hidden>Nothing matches. Choose another class or month to see more.</p><button type="button" class="btn more" id="qMore">Show more</button></div>
+    <div class="detail" id="qDetail">
+      <span class="tag" id="qTag"></span><h2 id="qName"></h2><p id="qSay"></p>
+      <div class="plot"><svg class="chart" id="qChart" height="430" tabindex="0" role="img"></svg></div>
+      <div class="checks" id="qChecks"></div>
+      <p id="qAfter"></p>
+      <p class="small soft" id="qNote" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+
+<section id="v-watchlist" hidden>
+  <div data-m="stocks">
+    <div class="head"><h1 id="wTitle"></h1><p id="wSub"></p></div>
+    <div class="filters">
+      <button type="button" class="btn" id="wPrev">Previous week</button>
+      <select id="wWeek" aria-label="Week"></select>
+      <button type="button" class="btn" id="wNext">Next week</button>
+      <input class="find" type="search" id="wFind" placeholder="Company or ticker" aria-label="Find a company on the watchlist">
+    </div>
+    <div class="split">
+      <div><table class="pick" id="wTable"><thead><tr><th>Company</th><th>Chance of a jump</th><th>Days to buy back</th><th class="wide">Price</th></tr></thead><tbody></tbody></table><p class="empty" id="wEmpty" hidden>No heavily shorted company matches that week.</p><button type="button" class="btn more" id="wMore">Show more</button></div>
+      <div class="detail" id="wDetail">
+        <h2 id="wName"></h2><p id="wSay"></p>
+        <div class="plot"><svg class="chart" id="wChart" height="430" tabindex="0" role="img" aria-label="Weekly price and chance of a jump. Arrow keys move through the weeks."></svg></div>
+        <p class="small soft" style="margin-top:10px"><span class="key"><i class="swatch"></i>Detected squeeze</span>Click the chart to go to that week.</p>
+        <dl class="facts" id="wFacts"></dl>
+      </div>
+    </div>
+  </div>
+  <div data-m="crypto">
+    <div class="head"><h1 id="cTitle"></h1><p id="cSub"></p></div>
+    <div class="grid4" id="cGrid" role="group" aria-label="Chance of each event within four hours"></div>
+    <div class="split" style="grid-template-columns:minmax(0,1fr)">
+      <div>
+        <div class="filters" style="justify-content:space-between;padding-top:0"><h2 id="cName"></h2>
+          <div class="seg" id="cSpan" role="group" aria-label="Time span"><button type="button" data-v="180">1 month</button><button type="button" data-v="540">3 months</button><button type="button" data-v="2190">1 year</button><button type="button" data-v="99999">All</button></div></div>
+        <div class="plot"><svg class="chart" id="cChart" height="400" tabindex="0" role="img" aria-label="Price and estimated chance. Arrow keys move through time."></svg></div>
+        <input type="range" id="cWhen" min="0" aria-label="Go to a date">
+        <p class="small soft"><span class="key"><i class="swatch"></i>Detected squeeze</span>Click the chart or drag the slider to go back in time.</p>
+      </div>
+      <div class="two" style="padding-bottom:0">
+        <div class="stack"><h3 id="cWhyT"></h3><div id="cWhy"></div><p class="small soft">Compared with an average hour, from the simpler half of the model.</p></div>
+        <div class="stack"><h3>Is pressure building?</h3><div id="cPress"></div><p class="small soft" id="cPressNote"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-track-record" hidden>
+  <div class="head"><h1 id="tTitle"></h1><p id="tSub"></p></div>
+  <div class="two">
+    <div class="stack"><h2>Do the stated chances hold?</h2>
+      <p id="tAsk"></p>
+      <div class="filters" id="tEventRow" style="padding-block:0"><select id="tEvent" aria-label="Event"><option value="longSqueeze">Long squeeze</option><option value="shortSqueeze">Short squeeze</option><option value="fall">Large fall</option><option value="rise">Large rise</option></select></div>
+      <p class="small soft"><span class="key"><svg class="tri" viewBox="0 0 12 12" style="width:12px;height:12px"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>Forecast</span><span class="key"><svg class="tri" viewBox="0 0 12 12" style="width:12px;height:12px"><circle cx="6" cy="6" r="6" fill="currentColor"/></svg>What happened</span></p>
+      <table id="tTable"><thead><tr><th>Forecast level</th><th style="width:44%"><span hidden>Chart</span></th><th>Forecast</th><th>Happened</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="stack" data-m="crypto"><h2>Does the classifier find forced moves?</h2>
+      <p>For part of 2023 and 2024, Binance published which trades were forced. This shows how many large hourly moves in each class were among the most forced quarter.</p>
+      <div id="tForced"></div>
+      <p class="small soft">The thin line is the 95% range. The upright line is the average large move, 25%. The rule was chosen on this same data, so its advantage may be overstated.</p>
+    </div>
+    <div class="stack" data-m="stocks"><h2>How large rises are classed</h2>
+      <p>The rise alone is not enough. We compare the last count of shares sold short before the rise with the first count after it.</p>
+      <div id="tClasses"></div>
+      <p class="small soft">Large rises since 2024 among heavily shorted companies that could be classed.</p>
+      <p>Short interest helped tell which rises come with short sellers buying back. It did not clearly help tell which companies will rise.</p>
+    </div>
+  </div>
+  <div class="stack" style="padding-bottom:48px"><h2>What it can't do</h2>
+    <ul data-m="stocks">
+      <li>Most alarms are false. Even in the riskiest 1%, about six in seven companies did not jump.</li>
+      <li>A company that can jump 25% can also fall that much. The chance says nothing about direction beyond the rise it measures.</li>
+      <li>Market regimes and daily short volume did not improve the forecasts.</li>
+      <li>Short interest is counted twice a month and published over a week late, so it can be weeks old.</li>
+      <li>Prices for delisted companies have gaps.</li>
     </ul>
-  </section>
-  <p class="note">Data: Binance public archive, BTC, ETH and SOL perpetual futures, one point every four hours. Each estimate comes from models trained only on earlier data.</p>
+    <ul data-m="crypto">
+      <li>Most alarms are false. Even in the riskiest 5% of hours, a long squeeze followed about 3% of the time.</li>
+      <li>A squeeze here is a move that looks forced. Most of them were not among the most forced quarter, and public data can't settle single cases.</li>
+      <li>Market regimes did not improve the forecasts. Positioning data may help slightly, but the final test did not confirm it.</li>
+      <li>Within a day of a large move or squeeze, the estimate for that event has not been tested.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="small soft"><p id="source"></p><p>Research, not trading advice.</p></footer>
 </main>
 <script src="data.js"></script>
 <script src="stocks.js"></script>
 <script>
 {
-const D=window.SQUEEZE,$=id=>document.getElementById(id),H=36e5,T0=Date.parse(D.start),N=D.coins.BTC.price.length;
-const names={BTC:'Bitcoin',ETH:'Ether',SOL:'Solana'};
+const $=id=>document.getElementById(id),D=window.SQUEEZE,K=window.STOCKS,W=K.weeks,lastW=W.length-1;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const names={BTC:'Bitcoin',ETH:'Ether',SOL:'Solana'},ticker=s=>s.replace('~','');
+const date=(t,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...(o||{day:'numeric',month:'short',year:'numeric'})}).format(new Date(t));
+const clock=t=>date(t,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const money=p=>p==null?'–':'$'+p.toLocaleString('en-US',{minimumFractionDigits:p<100?2:0,maximumFractionDigits:p<100?2:0});
+const pct=(v,d=1)=>v==null?'–':(v/100).toFixed(d)+'%';
+const fix=v=>Math.abs(v)<10?Math.abs(v).toFixed(1):Math.abs(v).toFixed(0);
+const sign=v=>v==null?'–':(+fix(v)===0?'':v<0?'−':'+')+fix(v)+'%';
+const big=v=>v==null?'–':v>=1e9?(v/1e9).toFixed(2)+' bn':v>=1e6?(v/1e6).toPrecision(v<1e8?3:4)+' m':v>=1e3?(v/1e3).toFixed(0)+'k':v.toFixed(0);
+const tri=k=>k==='long'?'<svg class="tri down" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 1h10L5 10z"/></svg>':'<svg class="tri up" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 9h10L5 0z"/></svg>';
+const press=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(v))};
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+
+for(const c of Object.values(K.companies))for(const k of'pcdhv'){const v=c[k].split(',');c[k]=W.map((_,i)=>v[i]?+v[i]:null)}
+const stockMoves=K.moves.map((s,i)=>({...s,id:'s'+i,m:'stocks',name:K.companies[s.symbol]?.n||s.symbol}));
+const cryptoMoves=Object.entries(D.coins).flatMap(([coin,c])=>c.moves.map((s,i)=>({...s,id:coin+i,m:'crypto',symbol:coin,name:names[coin]})));
+const labels={stocks:{squeeze:'Short squeeze',possible:'Some covering',ordinary:'No covering',waiting:'No count yet'},crypto:{squeeze:'Squeeze',possible:'Partial match',ordinary:'Ordinary move',waiting:'Missing data'}};
+const label=s=>s.m==='crypto'&&s.class==='squeeze'?(s.kind==='short'?'Short squeeze':'Long squeeze'):labels[s.m][s.class];
+const T0=Date.parse(D.start),STEP=D.stepHours*36e5,N=D.coins.BTC.price.length,at=i=>T0+i*STEP;
 const events={rise:'Large rise',fall:'Large fall',shortSqueeze:'Short squeeze',longSqueeze:'Long squeeze'};
-const drivers={volatility:'Volatility',direction:'Recent direction',volume:'Trading volume',clock:'Time of day, coin',openInterest:'Open interest',funding:'Funding'};
-const spans={'1 month':180,'3 months':540,'1 year':2190,'All':N};
-const S={coin:'BTC',span:'3 months',event:'fall',i:N-1};
-const time=i=>new Date(T0+i*D.stepHours*H);
-const fmt=(d,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(d);
-const day=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'});
-const money=p=>'$'+p.toLocaleString('en-US',{maximumFractionDigits:p<1000?2:0});
-const pct=v=>(v/100).toFixed(v<200?2:1)+'%';
-const range=()=>{const n=spans[S.span],end=Math.min(N,Math.max(n,S.i+Math.round(n*.12)+1));return[Math.max(0,end-n),end]};
-const recent=(c,k,i)=>D.coins[c].events[k].some(h=>{const a=i*D.stepHours-h;return a>=0&&a<24});
-const buttons=(id,list,key)=>{$(id).innerHTML=list.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){S[key]=b.dataset.v;draw()}}};
-const press=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===v)};
-buttons('coins',Object.entries(names),'coin');
-buttons('spans',Object.keys(spans).map(s=>[s,s]),'span');
-buttons('risks',Object.entries(events),'event');
-$('when').max=N-1;$('when').oninput=e=>{S.i=+e.target.value;draw()};
 
-const path=(v,a,b,x,y)=>{let d='',on=false;const step=Math.max(1,Math.floor((b-a)/1500));for(let i=a;i<b;i+=step){if(v[i]==null){on=false;continue}d+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v[i]).toFixed(1);on=true}return d};
-const ticks=(a,b,W,L)=>{const n=W<520?3:6;return Array.from({length:n},(_,k)=>Math.round(a+(b-1-a)*(k+.5)/n))};
-const dateLabels=(a,b,W,L,x,y)=>ticks(a,b,W).map(i=>`<text x="${x(i)}" y="${y}" text-anchor="middle">${fmt(time(i),b-a>2000?{month:'short',year:'numeric'}:{day:'numeric',month:'short'})}</text>`).join('');
+const S={market:store.get('market')==='crypto'?'crypto':'stocks',view:'detector',
+ q:{class:'squeeze',kind:'',coin:'',month:'',find:'',sort:'t',rows:12,sel:{}},w:{i:lastW,sym:null,find:'',rows:12},c:{coin:'BTC',event:'longSqueeze',i:N-1,span:540}};
 
-const drawPrice=()=>{
-  const svg=$('chart'),W=svg.clientWidth,Ht=svg.clientHeight,c=D.coins[S.coin],[a,b]=range(),L=4,R=62,strip=34,bottom=Ht-24;
-  const seen=c.price.slice(a,b).filter(p=>p!=null),lo=Math.min(...seen),hi=Math.max(...seen),pad=(hi-lo)*.09||1;
-  const x=i=>L+(i-a)/(b-1-a)*(W-L-R),y=p=>14+(hi+pad-p)/(hi-lo+2*pad)*(bottom-strip-26);
-  let out='';
-  for(let k=0;k<4;k++){const p=lo+(hi-lo)*k/3;out+=`<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${W-R+8}" y="${y(p)+4}">${money(+p.toPrecision(3))}</text>`}
-  const tone=['var(--up)','var(--flat)','var(--down)'];
-  for(let i=a;i<b;){let j=i;while(j<b&&c.regime[j]===c.regime[i])j++;const r=c.regime[i];if(r!=null){const h=r%2?26:13;out+=`<rect x="${x(i)}" y="${bottom-4-h}" width="${Math.max(1,x(Math.min(j,b-1))-x(i))}" height="${h}" fill="${tone[r>>1]}"/>`}i=j}
-  out+=`<path d="${path(c.price,a,b,x,y)}" fill="none" stroke="var(--price)" stroke-width="2" stroke-linejoin="round"/>`;
-  for(const[k,s]of[['shortSqueeze',1],['longSqueeze',-1]])for(const h of c.events[k]){const i=h/D.stepHours,j=Math.round(i);if(i<a||i>b-1||c.price[j]==null)continue;const X=x(i),Y=y(c.price[j])+s*13;out+=`<path d="M${X} ${Y-s*6}l5.5 ${s*10}h-11z" fill="var(--ink)" stroke="var(--panel)" stroke-width="1.5"/>`}
-  const X=x(S.i),p=c.price[S.i];
-  out+=`<line x1="${X}" x2="${X}" y1="8" y2="${bottom}" stroke="var(--accent)" stroke-width="1.5"/>`;
-  if(p!=null)out+=`<circle cx="${X}" cy="${y(p)}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
-  out+=dateLabels(a,b,W,L,x,Ht-5);
-  svg.innerHTML=out;
+/* One chart for every view: stacked panels on a shared time axis, with a crosshair. */
+const plots={};
+const plot=(id,o)=>{plots[id]={...plots[id],...o};render(id)};
+const render=id=>{
+  const o=plots[id],svg=$(id),w=svg.clientWidth;if(!w||!o)return;
+  const h=+svg.getAttribute('height'),L=2,R=66,foot=26,gap=34,n=o.n,sum=o.panels.reduce((a,p)=>a+p.size,0),room=h-foot-gap*o.panels.length;
+  const x=i=>L+i/(n-1)*(w-L-R);o.x=x;o.inv=px=>Math.max(0,Math.min(n-1,Math.round((px-L)/(w-L-R)*(n-1))));
+  let out='',top=0;
+  for(const[a,b]of o.bands||[]){const p=x(Math.max(0,a)),q=x(Math.min(n-1,b));out+=`<rect x="${p.toFixed(1)}" y="${gap-8}" width="${Math.max(3,q-p).toFixed(1)}" height="${h-foot-gap+8}" fill="${o.fill||'var(--mark)'}"/>`}
+  o.ys=[];
+  for(const p of o.panels){
+    top+=gap;const H=room*p.size/sum,seen=p.v.filter(v=>v!=null);
+    let lo=p.zero?0:Math.min(...seen),hi=Math.max(...seen,p.min||0);if(!seen.length){lo=0;hi=1}
+    const pad=(hi-lo||Math.abs(hi)||1)*.06,l=p.zero?0:lo-pad,u=hi+pad,t=top,y=v=>t+(u-v)/(u-l)*H;o.ys.push(y);
+    out+=`<text class="t" x="${L}" y="${t-14}">${esc(p.label)}</text>`;
+    const marks=p.ref!=null?[0,hi]:[lo,(lo+hi)/2,hi];
+    for(const v of marks)out+=`<line x1="${L}" x2="${w-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/>`+(seen.length?`<text x="${w-R+8}" y="${(y(v)+4).toFixed(1)}">${esc(p.fmt(v))}</text>`:'');
+    if(p.ref!=null)out+=`<line x1="${L}" x2="${w-R}" y1="${y(p.ref)}" y2="${y(p.ref)}" stroke="var(--soft)"/>`+(Math.abs(y(p.ref)-y(0))>14&&Math.abs(y(p.ref)-y(hi))>14?`<text x="${w-R+8}" y="${y(p.ref)+4}">Usual</text>`:'');
+    const every=p.dots?1:Math.max(1,Math.floor(n/1600));let d='',on=false;
+    for(let i=0;i<n;i+=every){const v=p.v[i];if(v==null){if(!p.dots)on=false;continue}const next=p.v[i+every];d+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);if(!on&&next==null&&!p.dots)d+='h3';on=true}
+    out+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+    if(p.dots)p.v.forEach((v,i)=>{if(v!=null)out+=`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`});
+    top+=H;
+  }
+  const k=w<460?3:5;for(let j=0;j<k;j++){const i=Math.round((n-1)*(j+.5)/k);out+=`<text x="${x(i).toFixed(1)}" y="${h-5}" text-anchor="middle">${esc(o.axis(i))}</text>`}
+  out+=`<g class="cur"></g>`;svg.innerHTML=out;cursor(id,o.at);
 };
-const drawRisk=()=>{
-  const svg=$('riskChart'),W=svg.clientWidth,Ht=150,v=D.coins[S.coin][S.event],[a,b]=range(),L=4,R=62;
-  const usual=D.typical[S.event],hi=Math.max(usual*2,...v.slice(a,b).filter(q=>q!=null))*1.08;
-  const x=i=>L+(i-a)/(b-1-a)*(W-L-R),y=q=>10+(1-q/hi)*(Ht-38),line=path(v,a,b,x,y);
-  let out=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/><path d="${line}" fill="none" stroke="var(--price)" stroke-width="1.5"/><line x1="${L}" x2="${W-R}" y1="${y(usual)}" y2="${y(usual)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${W-R+8}" y="${y(usual)+4}">Usual</text><text x="${W-R+8}" y="${y(hi/1.08)+8}">${pct(hi/1.08)}</text>`;
-  const X=x(S.i);out+=`<line x1="${X}" x2="${X}" y1="4" y2="${y(0)}" stroke="var(--accent)" stroke-width="1.5"/>`;
-  if(v[S.i]!=null)out+=`<circle cx="${X}" cy="${y(v[S.i])}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
-  svg.innerHTML=out+dateLabels(a,b,W,L,x,Ht-5);
+const cursor=(id,i)=>{
+  const o=plots[id],svg=$(id),g=svg.querySelector('.cur');let tip=svg.nextElementSibling;
+  if(!tip){tip=document.createElement('div');tip.className='tip';tip.hidden=true;svg.after(tip)}
+  if(i==null){g.innerHTML='';tip.hidden=true;return}
+  const X=o.x(i),h=+svg.getAttribute('height');
+  g.innerHTML=`<line x1="${X}" x2="${X}" y1="26" y2="${h-26}" stroke="var(--ink)"/>`+o.panels.map((p,k)=>p.v[i]==null?'':`<circle cx="${X}" cy="${o.ys[k](p.v[i])}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`).join('');
+  tip.hidden=!o.hover;if(o.hover){tip.innerHTML=`${esc(o.when(i))}`+o.panels.map(p=>p.v[i]==null?'':`<br><b>${esc(p.fmt(p.v[i]))}</b> ${esc(p.unit)}`).join('');const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(svg.clientWidth-tw,X+(X>svg.clientWidth/2?-tw-12:12)))+'px';tip.style.top='34px'}
 };
-const row=(l,bar,v)=>`<div class="row"><span>${l}</span><div class="track ${bar[2]||''}"><i style="left:${bar[0]}%;width:${bar[1]}%"></i></div><b>${v}</b></div>`;
-const draw=()=>{
-  const c=D.coins[S.coin],i=S.i;$('when').value=i;$('when').setAttribute('aria-valuetext',day(time(i)));
-  press('coins',S.coin);press('spans',S.span);
-  $('risks').innerHTML=Object.entries(events).map(([k,l])=>{const v=c[k][i],u=v==null?0:v/D.typical[k];
-    const say=v==null?'No estimate':recent(S.coin,k,i)?'One just happened':u>=1.25?`${u.toFixed(1)} times the usual`:u<=.8?'Lower than usual':'About usual';
-    return `<button type="button" data-v="${k}" aria-pressed="${k===S.event}">${l}<span class="big">${v==null?'–':pct(v)}</span><small>${say}</small></button>`}).join('');
-  const r=c.regime[i],[trend,vol]=r==null?['','']:D.regimes[r].split(', '),word={up:'rising',down:'falling',sideways:'sideways'}[trend];
-  const top=Object.keys(events).filter(k=>c[k][i]!=null&&!recent(S.coin,k,i)).sort((p,q)=>c[q][i]/D.typical[q]-c[p][i]/D.typical[p])[0],u=top?c[top][i]/D.typical[top]:0;
-  const risk=!top?'large moves are already under way':u>=1.25?`${events[top].toLowerCase()} risk is ${u.toFixed(1)} times the usual`:'no risk stands out';
-  $('headline').textContent=`${names[S.coin]}: ${risk}`;
-  $('sub').textContent=`${fmt(time(i),{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})} UTC. Price ${c.price[i]==null?'missing':money(c.price[i])}.`+(word?` The crypto market is ${word} and ${vol}, judged by Bitcoin.`:'')+(i===N-1?' This is the latest data in the dashboard.':'');
-  $('whyTitle').textContent=`What is behind the ${events[S.event].toLowerCase()} estimate`;
-  const n=D.drivers.length,w=[...c[S.event+'Why'].slice(i*n,i*n+n)].map(ch=>(ch.charCodeAt(0)-109)*.15);
-  $('why').innerHTML=D.drivers.map((d,k)=>{const z=Math.min(1.8,Math.abs(w[k]))/1.8*50;return row(drivers[d],[w[k]<0?50-z:50,z,'mid'],w[k]===0?'None':w[k]>0?'Raises':'Lowers')}).join('');
-  const f=c.funding[i],o=c.oi[i],q=c.compression[i],show=v=>v==null?'–':v;
-  $('pressure').innerHTML=[['Open positions',o],['Buyers paying to hold',f],['Price range narrowing',q]].map(([l,v])=>row(l,[0,v||0],show(v))).join('');
-  $('pressureNote').textContent=f==null||o==null?'':o>=60&&f>=70?'Many positions are open and buyers pay more than usual to hold them: crowded buyers, exposed if the price falls.':o>=60&&f<=30?'Many positions are open and sellers carry more of the cost than usual: crowded sellers, exposed if the price rises.':'Neither side looks unusually crowded.';
-  const rec=D.reliability[S.event],levels=['Lowest half','Next 30%','Next 15%','Highest 5%'];
-  $('record').innerHTML=rec.map(([p,y],k)=>`<tr><td>${levels[k]}</td><td>${p.toFixed(1)}%</td><td>${y.toFixed(1)}%</td></tr>`).join('');
-  $('recordText').textContent=`For ${events[S.event].toLowerCase()}s within four hours, all three coins together. At the highest level, one followed ${rec[3][1].toFixed(1)}% of the time.`;
-  drawPrice();drawRisk();
-};
-let b0=null;
-const pick=(svg,e)=>{const box=svg.getBoundingClientRect(),[a,b]=e.range||range();S.i=Math.max(0,Math.min(N-1,Math.round(a+(e.clientX-box.left-4)/(box.width-66)*(b-1-a))));draw()};
-for(const id of['chart','riskChart']){const el=$(id);el.addEventListener('click',e=>pick(el,e));el.addEventListener('pointermove',e=>{if(e.buttons===1&&b0!==null)pick(el,{clientX:e.clientX,range:b0})});el.addEventListener('pointerdown',()=>{b0=range()});addEventListener('pointerup',()=>{b0=null})}
-const ro=new ResizeObserver(()=>{if($('chart').clientWidth){drawPrice();drawRisk()}});draw();ro.observe($('chart'));
+for(const id of['qChart','wChart','cChart']){
+  const el=$(id),px=e=>plots[id].inv(e.clientX-el.getBoundingClientRect().left);
+  el.addEventListener('pointermove',e=>{const o=plots[id];o.hover=true;o.h=px(e);cursor(id,o.h)});
+  el.addEventListener('pointerleave',()=>{const o=plots[id];o.hover=false;cursor(id,o.at)});
+  el.addEventListener('blur',()=>{const o=plots[id];if(o){o.hover=false;cursor(id,o.at)}});
+  el.addEventListener('click',e=>plots[id].go?.(px(e)));
+  el.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(!s)return;e.preventDefault();const o=plots[id],from=o.go?o.at??o.n-1:o.h??Math.floor(o.n/2);o.h=Math.max(0,Math.min(o.n-1,from+s));o.hover=true;if(o.go)o.go(o.h);else cursor(id,o.h)});
 }
-</script>
-<script>
-{
-const D=window.STOCKS,$=id=>document.getElementById(id),W=D.weeks,C=D.companies,last=W.length-1,syms=Object.keys(C);
-for(const c of Object.values(C))for(const k of'pcdhv'){const v=c[k].split(',');c[k]=W.map((_,i)=>v[i]?+v[i]:null)}
-const S={i:last,sym:null,rows:15};
-const day=w=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(w+'T00:00Z'));
-const short=w=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',month:'short',year:'numeric'}).format(new Date(w+'T00:00Z'));
-const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const clean=s=>s.replace('~','');
-const money=p=>p==null?'–':'$'+p.toLocaleString('en-US',{maximumFractionDigits:p<100?2:0});
-const pct=v=>v==null?'–':(v/100).toFixed(1)+'%';
-const sign=v=>v==null?'–':v>0?`+${v}%`:v<0?`−${-v}%`:'0%';
+
+/* Detector */
+const pool=()=>S.market==='stocks'?stockMoves:cryptoMoves;
+const scoped=()=>pool().filter(s=>(!S.q.kind||S.market==='stocks'||s.kind===S.q.kind)&&(!S.q.coin||S.market==='stocks'||s.symbol===S.q.coin)&&(!S.q.find||S.market==='crypto'||(ticker(s.symbol)+' '+s.name).toLowerCase().includes(S.q.find)));
+const shareSqueezed=Math.round(100*stockMoves.filter(s=>s.class==='squeeze').length/stockMoves.filter(s=>s.class!=='waiting').length);
+const monthName=m=>date(m+'-15',{month:'long',year:'numeric'});
+const drawMonths=list=>{
+  const first=S.market==='stocks'?W[0]:D.start,end=S.market==='stocks'?W[lastW]:new Date(at(N-1)).toISOString(),months=[],tally={};
+  for(let y=+first.slice(0,4),m=+first.slice(5,7);;m++){if(m>12){m=1;y++}const k=`${y}-${String(m).padStart(2,'0')}`;months.push(k);tally[k]=[0,0];if(k>=end.slice(0,7))break}
+  for(const s of list){const t=tally[s.t.slice(0,7)];if(t)t[s.class==='squeeze'?0:1]++}
+  const top=Math.max(1,...Object.values(tally).map(([a,b])=>a+b));
+  $('qMonths').innerHTML=months.map(m=>{const[a,b]=tally[m],text=`${monthName(m)}: ${a} squeeze${a===1?'':'s'}, ${b} other large moves`;
+    return `<button type="button" data-v="${m}" aria-pressed="${m===S.q.month}" aria-label="${text}" title="${text}"><span><i style="height:${90*b/top}%"></i><i class="s" style="height:${90*a/top}%"></i></span></button>`}).join('');
+  $('qYears').innerHTML=[...new Set(months.map(m=>m.slice(0,4)))].map(y=>`<span style="flex:${months.filter(m=>m.startsWith(y)).length}">${y}</span>`).join('');
+};
+const drawDetector=()=>{
+  const st=S.market==='stocks',q=S.q,all=pool(),base=scoped(),inMonth=base.filter(s=>!q.month||s.t.startsWith(q.month));
+  const found=all.filter(s=>s.class==='squeeze').length,known=all.filter(s=>s.class!=='waiting').length;
+  $('qTitle').textContent=st?`${found} of ${known.toLocaleString('en-US')} large rises were short squeezes`:`${found} of ${known.toLocaleString('en-US')} large crypto moves were squeezes`;
+  $('qRule').textContent=st?`We watch heavily shorted US stocks for rises of at least 25% within ten trading days, then check whether short sellers were buying back. If shares sold short fell by at least 15%, it is a squeeze. Data since ${W[0].slice(0,4)}.`:`We watch Bitcoin, Ether and Solana for unusually large hourly moves, then check whether positions were forced to close. In a short squeeze the price jumps. In a long squeeze it drops, because buyers on borrowed money are forced to sell. Data since ${D.start.slice(0,4)}.`;
+  $('qKind').hidden=$('qCoin').hidden=st;$('qFind').hidden=!st;
+  $('qClass').innerHTML=Object.entries(labels[S.market]).filter(([k])=>k===q.class||all.some(s=>s.class===k)).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===q.class}">${l} <span class="count">${inMonth.filter(s=>s.class===k).length.toLocaleString('en-US')}</span></button>`).join('');
+  drawMonths(base);
+  const num=v=>v??1e9,list=inMonth.filter(s=>s.class===q.class).sort((a,b)=>q.sort==='t'?(a.t<b.t?1:a.t>b.t?-1:0):q.sort==='move'?Math.abs(b.move)-Math.abs(a.move):num(a.positions)-num(b.positions));
+  $('qClear').hidden=!q.month;$('qClear').textContent=q.month?`Only ${monthName(q.month)}. Show all`:'';
+  $('qTable').tHead.innerHTML=`<tr><th>${st?'Company':'Coin'}</th><th>Price</th><th>${st?'Shares short':'Open positions'}</th></tr>`;
+  const sel=list.find(s=>s.id===q.sel[S.market])||list[0];if(sel)q.sel[S.market]=sel.id;
+  $('qTable').tBodies[0].innerHTML=list.slice(0,q.rows).map(s=>`<tr data-id="${s.id}" aria-selected="${s===sel}"><td><button type="button"><b>${st?'':tri(s.kind)}${esc(st?ticker(s.symbol):s.name)}</b><span class="soft">${st?esc(s.name)+', '+date(s.t):clock(s.t)}</span></button></td><td><b>${sign(s.move)}</b></td><td>${sign(s.positions)}</td></tr>`).join('');
+  $('qTable').className='pick '+q.class;
+  $('qTable').hidden=$('qDetail').hidden=!list.length;$('qEmpty').hidden=!!list.length;$('qMore').hidden=list.length<=q.rows;
+  $('qMore').textContent=`Show more of ${list.length.toLocaleString('en-US')}`;
+  if(sel)drawMove(sel);
+};
+/* One line of evidence: how far a value is past what the rule needs. */
+const check=(name,v,need,text,rule)=>{const ok=v!=null&&(rule==='over'?v>need:v>=need),full=need*4;
+  return `<div class="check">${v==null?'<svg viewBox="0 0 18 18" class="no" role="img" aria-label="Not known"><path d="M4 9h10" stroke-dasharray="2 3"/></svg>':ok?'<svg viewBox="0 0 18 18" role="img" aria-label="Met"><path d="M3 9.5l4 4 8-9"/></svg>':'<svg viewBox="0 0 18 18" class="no" role="img" aria-label="Not met"><path d="M4 4l10 10M14 4L4 14"/></svg>'}<span>${name}</span><div class="rail"><i class="${ok?'hl':'grey'}" style="width:${100*Math.max(0,Math.min(1,(v||0)/full))}%"></i><u style="left:25%"></u></div><span class="n">${text}</span></div>`};
+const drawMove=s=>{
+  const st=s.m==='stocks',up=s.kind==='short';
+  $('qTag').textContent=label(s);$('qTag').className='tag '+s.class;
+  $('qName').textContent=st?`${s.name} (${ticker(s.symbol)})`:s.name;
+  let o;
+  if(st){
+    const day=k=>K.days[s.first+k],n=s.price.length,open=Array(n).fill(null),over=s.at+10<n;s.counted.forEach((j,k)=>{if(j<n)open[j]=s.open[k]});
+    const span=`${s.peak} trading day${s.peak===1?'':'s'}`,rose=`Rose ${fix(s.move)}% within ${span} of ${date(s.t)}`;
+    $('qSay').textContent=s.class==='waiting'?`${rose}. We can’t tell yet whether short sellers were buying back, because no short interest count from after the rise is available. Of the rises we could class, ${shareSqueezed}% were squeezes.`:`${rose}, while shares sold short ${s.positions<0?`fell ${fix(s.positions)}%`:s.positions>0?`rose ${fix(s.positions)}%`:'stayed the same'}.`+(s.class==='possible'?' Some short sellers bought back, but too few to call it a squeeze.':s.class==='ordinary'?' Short sellers were not leaving, so it does not look like a squeeze.':'');
+    $('qChecks').innerHTML=check('Price rose 25% or more',s.move,25,sign(s.move))+check('15% of shorts bought back',s.positions==null?null:-s.positions,15,s.positions==null?'Not known':sign(s.positions));
+    $('qAfter').textContent=(s.after==null?'':`In the 20 trading days after that, the price ${s.after<0?'fell':'rose'} ${fix(s.after)}%.`)+(s.known?` The deciding count was published around ${date(s.known)}.`:'');
+    $('qNote').textContent='The marked area is the ten-day window. Dots are the twice-monthly counts of shares sold short. Adjusted for splits.';
+    o={n,bands:[[s.at,Math.min(n-1,s.at+10)]],axis:i=>date(day(i),{day:'numeric',month:'short'}),when:i=>date(day(i)),panels:[{label:'Closing price',v:s.price,fmt:money,unit:'close',size:3},{label:'Shares sold short',v:open,fmt:big,unit:'shares short',size:2,dots:true}]};
+  }else{
+    const t=Date.parse(s.t),h=i=>t+(i-12)*36e5,times=v=>v==null?'Not known':v.toFixed(1)+'× normal';
+    const why={squeeze:'Positions closed fast and orders were one-sided, which is what forced trading looks like.',possible:'Positions closed fast, but orders were not clearly one-sided. Moves like this were no more forced than average when we checked.',ordinary:s.positions>0?'Open positions grew, so traders were opening new bets.':'Positions did not close unusually fast.',waiting:'Position data is missing for that hour, so it can’t be classed.'}[s.class];
+    $('qSay').textContent=`${up?'Rose':'Fell'} ${fix(s.move)}% in the hour to ${clock(s.t)} UTC. ${why}`;
+    $('qChecks').innerHTML=check('Large price move',s.size,2,times(s.size),'over')+check('Positions closing',s.closing,2,s.closing<0?'Opening':times(s.closing),'over')+check(up?'Orders mostly buying':'Orders mostly selling',s.flow,1,s.flow<0?'Opposite':times(s.flow),'over');
+    $('qAfter').textContent=(s.positions==null?'':`Open positions ${s.positions<0?'fell':'rose'} ${fix(s.positions)}% in that hour.`)+(s.after==null?'':` In the next 24 hours the price ${s.after<0?'fell':'rose'} ${fix(s.after)}%.`);
+    $('qNote').textContent='The marked area is the hour of the move. The upright line on each bar is what the rule needs. Normal is the usual hourly variation over the past 30 days.';
+    o={n:s.price.length,bands:[[11,12]],axis:i=>date(h(i),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),when:i=>clock(h(i))+' UTC',panels:[{label:'Price',v:s.price,fmt:money,unit:'price',size:3},{label:`Open positions, in ${s.symbol}`,v:s.open,fmt:big,unit:'open',size:2}]};
+  }
+  $('qChart').setAttribute('aria-label',`${$('qName').textContent}. ${$('qSay').textContent} Arrow keys read out values.`);
+  plot('qChart',{...o,fill:s.class==='squeeze'?'var(--mark)':'var(--tint)',at:null,h:null,hover:false});
+};
+const bringUp=id=>{if(matchMedia('(max-width:900px)').matches)$(id).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('qMonths').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.q.month=S.q.month===b.dataset.v?'':b.dataset.v;S.q.rows=12;drawDetector();$('qMonths').querySelector(`[data-v="${b.dataset.v}"]`).focus()};
+$('qClear').onclick=()=>{S.q.month='';drawDetector()};
+$('qClass').onclick=e=>{const b=e.target.closest('button');if(b){S.q.class=b.dataset.v;S.q.rows=12;drawDetector();$('qClass').querySelector('[aria-pressed=true]').focus()}};
+for(const[id,k]of[['qKind','kind'],['qCoin','coin']])$(id).onchange=e=>{S.q[k]=e.target.value;S.q.rows=12;drawDetector()};
+$('qSort').onchange=e=>{S.q.sort=e.target.value;drawDetector()};
+$('qFind').oninput=e=>{S.q.find=e.target.value.trim().toLowerCase();S.q.rows=12;const hits=scoped().filter(s=>!S.q.month||s.t.startsWith(S.q.month));if(hits.length&&!hits.some(s=>s.class===S.q.class))S.q.class=hits.at(-1).class;drawDetector()};
+$('qMore').onclick=()=>{S.q.rows+=24;drawDetector()};
+$('qTable').tBodies[0].onclick=e=>{const r=e.target.closest('tr');if(!r)return;S.q.sel[S.market]=r.dataset.id;drawDetector();$('qTable').querySelector(`[data-id="${r.dataset.id}"] button`).focus({preventScroll:true});bringUp('qDetail')};
+
+/* Watchlist, US stocks */
 const words=['rising and calm','rising and volatile','falling and calm','falling and volatile'];
-const ranked=i=>syms.filter(s=>C[s].c[i]!=null).sort((a,b)=>C[b].c[i]-C[a].c[i]);
-$('sList').innerHTML=syms.map(s=>`<option value="${esc(clean(s))}">${esc(C[s].n)}</option>`).join('');
-$('sFind').onchange=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const hit=syms.find(s=>s.toLowerCase()===q)||syms.find(s=>clean(s).toLowerCase()===q)||syms.find(s=>C[s].n.toLowerCase().includes(q));if(hit){S.sym=hit;e.target.value='';draw()}else{e.target.value='';e.target.placeholder='Not in the list'}};
-$('sWhen').max=last;$('sWhen').oninput=e=>{S.i=+e.target.value;draw()};
-$('sMore').onclick=()=>{S.rows=S.rows>15?15:60;draw()};
-const chart=(id,v,o)=>{
-  const svg=$(id),w=svg.clientWidth,h=svg.clientHeight,L=4,R=62,B=h-24-(o.strip?32:0),x=i=>L+i/last*(w-L-R);
-  const seen=v.filter(p=>p!=null),hi=Math.max(...seen,o.min||0),lo=o.zero?0:Math.min(...seen),pad=(hi-lo||1)*.08,y=p=>12+(hi+pad-p)/(hi-lo+(o.zero?1:2)*pad)*(B-16);
-  let out='';for(const p of o.zero?[hi]:[lo,(lo+hi)/2,hi])out+=`<line x1="${L}" x2="${w-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${w-R+8}" y="${y(p)+4}">${o.fmt(p)}</text>`;
-  if(o.zero)out+=`<line x1="${L}" x2="${w-R}" y1="${y(D.typical)}" y2="${y(D.typical)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${w-R+8}" y="${y(D.typical)+4}">Usual</text>`;
-  if(o.strip)D.market.regime.forEach((r,i)=>{const t=r%2?26:13;out+=`<rect x="${x(i)}" y="${h-28-t}" width="${i<last?(w-L-R)/last+.4:0}" height="${t}" fill="var(--${r>1?'down':'up'})"/>`});
-  let d='',on=false;v.forEach((p,i)=>{if(p==null){on=false;return}d+=(on?'L':'M')+x(i).toFixed(1)+' '+y(p).toFixed(1);if(!on&&v[i+1]==null)d+='h2';on=true});
-  out+=`<path d="${d}" fill="none" stroke="var(--price)" stroke-width="2" stroke-linejoin="round"/>`;
-  for(const i of o.marks||[])if(v[i]!=null)out+=`<path d="M${x(i)} ${y(v[i])+7}l5.5 10h-11z" fill="var(--ink)" stroke="var(--panel)" stroke-width="1.5"/>`;
-  out+=`<line x1="${x(S.i)}" x2="${x(S.i)}" y1="6" y2="${h-28}" stroke="var(--accent)" stroke-width="1.5"/>`;
-  if(v[S.i]!=null)out+=`<circle cx="${x(S.i)}" cy="${y(v[S.i])}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
-  const n=w<520?3:6;for(let k=0;k<n;k++){const i=Math.round(last*(k+.5)/n);out+=`<text x="${x(i)}" y="${h-5}" text-anchor="middle">${short(W[i])}</text>`}
-  svg.innerHTML=out;
+$('wWeek').innerHTML=W.map((w,i)=>`<option value="${i}">Week to ${date(w)}</option>`).reverse().join('');
+const toWeek=i=>{S.w.i=Math.max(0,Math.min(lastW,i));drawWatch()};
+const drawWatch=()=>{
+  const{i,find}=S.w,C=K.companies,ranked=Object.keys(C).filter(s=>C[s].c[i]!=null).sort((a,b)=>C[b].c[i]-C[a].c[i]);
+  const high=ranked.filter(s=>C[s].c[i]>=K.typical*5).length,list=find?ranked.filter(s=>(ticker(s)+' '+C[s].n).toLowerCase().includes(find)):ranked;
+  if(!S.w.sym||find&&list.length&&!list.includes(S.w.sym))S.w.sym=list[0];
+  $('wTitle').textContent=`${high} of ${ranked.length.toLocaleString('en-US')} heavily shorted companies are at high risk of a jump`;
+  $('wSub').textContent=`A jump is a rise of 25% within two weeks. High risk means at least ${pct(K.typical*5)}, five times the usual chance. The stock market is ${words[K.market.regime[i]]}.`;
+  $('wWeek').value=i;$('wPrev').disabled=!i;$('wNext').disabled=i===lastW;
+  $('wTable').tBodies[0].innerHTML=list.slice(0,S.w.rows).map(s=>`<tr data-id="${esc(s)}" aria-selected="${s===S.w.sym}"><td><button type="button"><b>${esc(ticker(s))}</b><span class="soft">${esc(C[s].n)}</span></button></td><td><b>${pct(C[s].c[i])}</b></td><td>${C[s].d[i]==null?'–':(C[s].d[i]/10).toFixed(1)}</td><td class="wide">${money(C[s].p[i])}</td></tr>`).join('');
+  $('wTable').hidden=!list.length;$('wEmpty').hidden=!!list.length;$('wMore').hidden=list.length<=S.w.rows;$('wMore').textContent=`Show more of ${list.length.toLocaleString('en-US')}`;
+  const s=S.w.sym,c=C[s],mine=stockMoves.filter(q=>q.symbol===s&&q.class==='squeeze');
+  $('wName').textContent=`${c.n} (${ticker(s)})`;
+  $('wSay').textContent=c.c[i]==null?`Not among the heavily shorted companies in the week to ${date(W[i])}.`:`${pct(c.c[i])} chance of a 25% rise within two weeks, ${(c.c[i]/K.typical).toFixed(1)} times the usual.`;
+  $('wFacts').innerHTML=[[money(c.p[i]),'Price, adjusted for splits'],[c.d[i]==null?'–':(c.d[i]/10).toFixed(1)+' days','Of normal trading to buy back all shares sold short'],[c.h[i]==null?'–':sign(c.h[i]),'Change in shares short at the latest count'],[mine.length,mine.length===1?'Squeeze detected since 2024':'Squeezes detected since 2024']].map(([v,l])=>`<div><dd>${v}</dd><dt>${l}</dt></div>`).join('');
+  const week=t=>{const k=W.findIndex(w=>w>=t);return k<0?lastW:k};
+  plot('wChart',{n:W.length,at:i,go:toWeek,bands:mine.map(q=>[week(q.t),week(K.days[Math.min(K.days.length-1,q.first+q.at+10)])]),axis:k=>date(W[k],{month:'short',year:'numeric'}),when:k=>'Week to '+date(W[k]),panels:[{label:'Weekly price',v:c.p,fmt:money,unit:'price',size:3},{label:'Chance of a jump within two weeks',v:c.c,fmt:pct,unit:'chance',size:2,zero:true,min:K.typical*2,ref:K.typical}]});
 };
-const charts=()=>{const c=C[S.sym];if(!$('sChart').clientWidth)return;chart('sChart',c.p,{fmt:p=>money(+p.toPrecision(3)),strip:true,marks:c.s});chart('sRisk',c.c,{fmt:pct,zero:true,min:D.typical*2})};
-const draw=()=>{
-  const i=S.i,list=ranked(i),top=list[0];if(!S.sym)S.sym=top;const c=C[S.sym];
-  $('sWhen').value=i;$('sWhen').setAttribute('aria-valuetext',day(W[i]));$('sWeek').textContent=`Week ending ${day(W[i])}`;
-  const high=list.filter(s=>C[s].c[i]>=D.typical*5).length;
-  $('sHeadline').textContent=`US stocks: ${high} of ${list.length.toLocaleString('en-US')} heavily shorted companies are at high risk of a jump`;
-  $('sSub').textContent=`High means at least five times the usual chance, ${pct(D.typical*5)} or more. The stock market is ${words[D.market.regime[i]]}, judged by the S&P 500.${i===last?' This is the latest week in the dashboard.':''}`;
-  document.querySelector('#sTable tbody').innerHTML=list.slice(0,S.rows).map(s=>{const k=C[s];return `<tr aria-selected="${s===S.sym}"><td><button type="button" data-s="${esc(s)}"><b>${esc(clean(s))}</b><span>${esc(k.n)}</span></button></td><td>${money(k.p[i])}</td><td>${pct(k.c[i])}</td><td>${k.d[i]==null?'–':(k.d[i]/10).toFixed(1)}</td><td class="wide">${sign(k.h[i])}</td><td class="wide">${k.v[i]==null?'–':k.v[i]+'%'}</td></tr>`}).join('');
-  $('sMore').textContent=S.rows>15?'Show 15':'Show 60';
-  $('sName').textContent=`${c.n} (${clean(S.sym)})`;
-  $('sFacts').textContent=c.c[i]==null?`Not among the heavily shorted companies in the week ending ${day(W[i])}.`:`Week ending ${day(W[i])}: ${pct(c.c[i])} chance of a 25% rise within two weeks, ${(c.c[i]/D.typical).toFixed(1)} times the usual. It would take about ${(c.d[i]/10).toFixed(0)} normal trading days to buy back all the shares sold short.`;
-  charts();
+$('wWeek').onchange=e=>toWeek(+e.target.value);$('wPrev').onclick=()=>toWeek(S.w.i-1);$('wNext').onclick=()=>toWeek(S.w.i+1);
+$('wFind').oninput=e=>{S.w.find=e.target.value.trim().toLowerCase();S.w.rows=12;drawWatch()};$('wMore').onclick=()=>{S.w.rows+=24;drawWatch()};
+$('wTable').tBodies[0].onclick=e=>{const r=e.target.closest('tr');if(!r)return;S.w.sym=r.dataset.id;drawWatch();[...$('wTable').tBodies[0].rows].find(x=>x.dataset.id===S.w.sym).querySelector('button').focus({preventScroll:true});bringUp('wDetail')};
+
+/* Watchlist, crypto */
+const drivers={volatility:'Volatility',direction:'Recent direction',volume:'Trading volume',clock:'Time of day, coin',openInterest:'Open positions',funding:'Cost of holding'};
+const bar=(l,rail,v)=>`<div class="bar"><span>${l}</span><div class="rail">${rail}</div><span class="n">${v}</span></div>`;
+const drawCoins=()=>{
+  const{coin,event,i,span}=S.c,times=(c,e)=>D.coins[c][e][i]==null?null:D.coins[c][e][i]/D.typical[e];
+  let best=null;for(const c in names)for(const e in events){const u=times(c,e);if(u!=null&&(!best||u>best.u))best={c,e,u}}
+  $('cTitle').textContent=!best?'No estimate for this time':best.u>=1.25?`${names[best.c]} stands out: ${events[best.e].toLowerCase()} risk is ${best.u.toFixed(1)} times the usual`:'No coin stands out right now';
+  const r=D.coins[coin].regime[i],mood=r==null?'':` The crypto market is ${D.regimes[r].replace('up,','rising and').replace('down,','falling and').replace('sideways,','moving sideways and')}.`;
+  $('cSub').textContent=`Estimated chances for the four hours after ${clock(at(i))} UTC${i===N-1?', the latest data here':''}.${mood}`;
+  $('cGrid').innerHTML='<span class="h"></span>'+Object.values(events).map(l=>`<span class="h">${l}</span>`).join('')+Object.keys(names).map(c=>`<span class="c">${names[c]}</span>`+Object.keys(events).map(e=>{const u=times(c,e),v=D.coins[c][e][i],heat=u==null?0:Math.min(70,Math.max(0,(u-1)*28));
+    return `<button type="button" data-c="${c}" data-e="${e}" aria-pressed="${c===coin&&e===event}" aria-label="${names[c]}, ${events[e].toLowerCase()}: ${pct(v,v<200?2:1)}" style="background:color-mix(in srgb,var(--soft) ${(heat*.45).toFixed(0)}%,var(--tint))"><small>${events[e]}</small><b>${pct(v,v<200?2:1)}</b><span>${u==null?'No estimate':u>=1.25?u.toFixed(1)+'× usual':u<=.8?'Below usual':'Usual'}</span></button>`}).join('')).join('');
+  $('cName').textContent=`${names[coin]}, chance of a ${events[event].toLowerCase()}`;press('cSpan',span);
+  const n=Math.min(N,span),end=Math.min(N,Math.max(n,i+Math.round(n*.1)+1)),a=end-n,c=D.coins[coin],kind=event.includes('Squeeze')?event.replace('Squeeze',''):event==='rise'?'short':'long';
+  plot('cChart',{n,at:i-a,go:k=>{S.c.i=a+k;drawCoins()},bands:c.moves.filter(q=>q.kind===kind&&q.class==='squeeze').map(q=>(Date.parse(q.t)-T0)/STEP-a).filter(k=>k>0&&k<n).map(k=>[k-.5,k+.5]),axis:k=>date(at(a+k),n>1000?{month:'short',year:'numeric'}:{day:'numeric',month:'short'}),when:k=>clock(at(a+k))+' UTC',
+    panels:[{label:'Price',v:c.price.slice(a,end),fmt:money,unit:'price',size:3},{label:`Chance of a ${events[event].toLowerCase()} within four hours`,v:c[event].slice(a,end),fmt:v=>pct(v,v&&v<1000?2:v?1:0),unit:'chance',size:2,zero:true,min:D.typical[event]*2,ref:D.typical[event]}]});
+  $('cWhen').max=N-1;$('cWhen').value=i;$('cWhen').setAttribute('aria-valuetext',clock(at(i)));
+  $('cWhyT').textContent=`What moves the ${events[event].toLowerCase()} estimate`;
+  const w=[...c[event+'Why'].slice(i*6,i*6+6)].map(ch=>(ch.charCodeAt(0)-109)/12);
+  $('cWhy').innerHTML=D.drivers.map((d,k)=>{const z=Math.abs(w[k])*50;return bar(drivers[d],`<i class="${w[k]<0?'neg':'pos'}" style="left:${w[k]<0?50-z:50}%;width:${z}%"></i><u style="left:50%"></u>`,w[k]>0?'Raises':w[k]<0?'Lowers':'None')}).join('');
+  const o=c.oi[i],f=c.funding[i],q=c.compression[i];
+  $('cPress').innerHTML=[['Open positions',o],['Buyers paying to hold',f],['Quiet before a move',q]].map(([l,v])=>bar(l,`<i style="width:${v||0}%"></i>`,v??'–')).join('');
+  $('cPressNote').textContent='0 is the lowest of the past year, 100 the highest. '+(o==null||f==null?'':o>=60&&f>=70?'Buyers look crowded, so a fall could force them to sell.':o>=60&&f<=30?'Short sellers look crowded, so a rise could force them to buy.':'Neither side looks unusually crowded.');
 };
-document.querySelector('#sTable tbody').onclick=e=>{const b=e.target.closest('button');if(b){S.sym=b.dataset.s;draw()}};
-for(const id of['sChart','sRisk'])$(id).onclick=e=>{const b=$(id).getBoundingClientRect();S.i=Math.max(0,Math.min(last,Math.round((e.clientX-b.left-4)/(b.width-66)*last)));draw()};
-const bands=['Lowest half','Next 30%','Next 15%','Next 4%','Highest 1%'];
-$('sRecord').innerHTML=D.reliability.map(([p,y],k)=>`<tr><td>${bands[k]}</td><td>${p.toFixed(1)}%</td><td>${y.toFixed(1)}%</td></tr>`).join('');
-$('sTrade').textContent=D.trading;
-draw();new ResizeObserver(charts).observe($('sChart'));
-const show=m=>{for(const el of document.querySelectorAll('[data-market]'))el.hidden=el.dataset.market!==m;for(const b of $('markets').children)b.setAttribute('aria-pressed',b.dataset.v===m)};
-$('markets').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};show('stocks');
+$('cGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.c.coin=b.dataset.c;S.c.event=b.dataset.e;drawCoins();$('cGrid').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('cSpan').onclick=e=>{const b=e.target.closest('button');if(b){S.c.span=+b.dataset.v;drawCoins()}};$('cWhen').oninput=e=>{S.c.i=+e.target.value;drawCoins()};
+
+/* Track record and trading test */
+const drawRecord=()=>{
+  const st=S.market==='stocks',e=$('tEvent').value,rec=st?K.reliability:D.reliability[e],what=st?'25% rise':events[e].toLowerCase(),top=rec.at(-1);
+  $('tTitle').textContent=st?'The stated chances held up on two unseen years, but most alarms are false':'The chances held up on two unseen years, but squeezes stay rare';
+  $('tSub').textContent=st?'Tested once on 2025 and 2026, after the plan was fixed. The models had not seen those years.':'Tested once on January 2025 to November 2026, after the plan was fixed. The models had not seen those years.';
+  $('tAsk').textContent=`When the forecast was in its highest band, a ${what} followed ${top[1].toFixed(1)}% of the time. The forecast said ${top[0].toFixed(1)}%.`;
+  $('tEventRow').hidden=st;
+  const max=Math.max(...rec.flat())*1.08,lv=st?['Lowest half','Next 30%','Next 15%','Next 4%','Highest 1%']:['Lowest half','Next 30%','Next 15%','Highest 5%'];
+  $('tTable').tBodies[0].innerHTML=rec.map(([p,y],k)=>`<tr><td>${lv[k]}</td><td><div class="rail"><i class="dot" style="left:${100*y/max}%"></i><i class="dot ring" style="left:${100*p/max}%"></i></div></td><td>${p.toFixed(1)}%</td><td><b>${y.toFixed(1)}%</b></td></tr>`).join('');
+};
+$('tEvent').onchange=drawRecord;
+$('tForced').innerHTML=[['Squeeze',38,32,45],['Partial match',21,14,27],['Ordinary move',24,21,27]].map(([l,v,a,b],k)=>bar(l,`<i class="${k?'grey':'hl'}" style="width:${v*2}%"></i><i class="r" style="left:${a*2}%;width:${(b-a)*2}%"></i><u style="left:50%"></u>`,v+'%')).join('');
+const classed=stockMoves.filter(s=>s.class!=='waiting');
+$('tClasses').innerHTML=[['squeeze','Squeeze, down 15% or more'],['possible','Down less than 15%'],['ordinary','Flat or up']].map(([k,l])=>{const v=100*classed.filter(s=>s.class===k).length/classed.length;return bar(l,`<i class="${k==='squeeze'?'hl':'grey'}" style="width:${v}%"></i>`,v.toFixed(0)+'%')}).join('');
+
+const draws={detector:drawDetector,watchlist:()=>S.market==='stocks'?drawWatch():drawCoins(),'track-record':drawRecord};
+const show=()=>{
+  const v=location.hash.slice(1);S.view=draws[v]?v:'detector';
+  for(const k in draws)$('v-'+k).hidden=k!==S.view;
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  for(const e of document.querySelectorAll('[data-m]'))e.hidden=e.dataset.m!==S.market;
+  press('market',S.market);
+  $('source').textContent=S.market==='crypto'?`Data to ${date(at(N-1))}: Binance public archive. Forecasts come from models trained only on earlier data.`:`Data to ${date(W[lastW])}: FINRA short interest, Yahoo prices, and SEC prices for many delisted companies. Forecasts come from models trained only on earlier data.`;
+  draws[S.view]();
+};
+$('market').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.market=b.dataset.v;S.q.month='';S.q.rows=12;S.q.class='squeeze';store.set('market',S.market);show()};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();
+const ro=new ResizeObserver(es=>{for(const e of es)render(e.target.id)});for(const id of['qChart','wChart','cChart'])ro.observe($(id));
 }
 </script>
 </body>

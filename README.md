@@ -58,7 +58,6 @@ A second question runs through all phases: how much does the detail of positioni
 - [04. Crypto: final test on 2025 and 2026](docs/findings/04-final-test.md)
 - [05. US stocks](docs/findings/05-us-stocks.md)
 - [06. US stocks: final test](docs/findings/06-stocks-final-test.md)
-- [08. US stocks: forecasting when a stock gets hard to trade](docs/findings/08-stock-liquidity.md)
 
 ## Run it
 
@@ -129,7 +128,7 @@ added by hand. It needs updating when the indexes change.
 - `squeeze/trading.py`: trading rules, costs and profit
 - `squeeze/evaluate.py`: scores and uncertainty ranges
 - `squeeze/stocks.py`, `stock_model.py`, `stock_trading.py`: the same steps for US stocks
-- `squeeze/liquidity.py`: forecasts of US stocks becoming hard to trade
+- `squeeze/liquidity.py`: forecasts of US stocks becoming hard to trade ([finding 08](docs/findings/08-stock-liquidity.md))
 - `forecasts/`: stock forecasts from each update, saved before the outcome is known
 - `scripts/`: experiments, with their output in `results/`
 

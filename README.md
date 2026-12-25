@@ -1,10 +1,24 @@
 # Squeeze intelligence
 
-**Detects squeezes and tells them apart from ordinary large moves**, in heavily shorted US stocks and in
-BTC, ETH and SOL perpetual futures.
+**Detects squeezes, says which type they were, and tells them apart from ordinary large moves**, in US
+stocks and in BTC, ETH and SOL perpetual futures.
 
-In a squeeze, a price move forces traders to close positions, which pushes the price further. From the
-price alone it looks like any other jump. This project checks what positions did at the same time.
+From the price alone, a squeeze looks like any other jump. This project checks what happened behind it:
+who was closing positions, how many orders were waiting, and how quiet the market was before.
+
+## Which types it can detect
+
+| Type | What happens | US stocks | Crypto |
+|---|---|---|---|
+| Short | A rise forces short sellers to buy back | Yes, weeks later | Yes, not certain |
+| Long | A fall forces buyers on borrowed money to sell | No free data settles it | Yes, not certain |
+| Volatility | A very quiet spell ends in a breakout and a large move | Yes, afterwards | Yes, afterwards |
+| Liquidity | The price jumps because few orders are waiting | Only a hint | Yes |
+| Gamma | Option sellers must buy as the price rises | No | No |
+
+One move can fit several types, and the dashboard then names them all. Where the data can't settle it,
+it says so. Gamma squeezes would need a history of options positions, such as ORATS ($599 once).
+See [finding 07](docs/findings/07-squeeze-types.md) for the rules and how each was checked.
 
 ## How a move is classified
 
@@ -12,7 +26,9 @@ price alone it looks like any other jump. This project checks what positions did
 |---|---|---|---|
 | US stocks | A heavily shorted company rises 25% within ten trading days | Shares sold short fall by at least 15% | Some covering, no covering, or no count yet |
 | S&P 500 and Nasdaq-100 | Their funds, SPY and QQQ, rise over twice the normal ten-day move | Shares sold short fall by at least 15% | As for US stocks |
-| Crypto | An hourly move over twice the normal size | Positions close unusually fast **and** orders are one-sided | Partial match or ordinary move |
+| Crypto, short and long | An hourly move over twice the normal size | Positions close unusually fast **and** orders are one-sided | Partial match or ordinary move |
+| Crypto, liquidity | The same hourly moves | Orders within 1% of the price fall below half of normal, on the side the price moves through | Order book held |
+| Volatility, all markets | The 20-bar price band is the narrowest in 125 bars (days for stocks, four hours for crypto) | The price leaves the band and moves over twice its normal size within ten bars | Small breakout, no breakout, or quiet now |
 
 Companies can also be filtered to S&P 500 or Nasdaq-100 members. Investors often short index funds as
 insurance, so a squeeze is weaker evidence there than for a company.
@@ -58,6 +74,7 @@ A second question runs through all phases: how much does the detail of positioni
 - [04. Crypto: final test on 2025 and 2026](docs/findings/04-final-test.md)
 - [05. US stocks](docs/findings/05-us-stocks.md)
 - [06. US stocks: final test](docs/findings/06-stocks-final-test.md)
+- [07. Every type of squeeze](docs/findings/07-squeeze-types.md)
 
 ## Run it
 
@@ -65,9 +82,12 @@ A second question runs through all phases: how much does the detail of positioni
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-python scripts/build_dataset.py         # downloads about 8,000 small files, once
+python scripts/build_dataset.py         # downloads about 12,000 files, once
 python scripts/compare_definitions.py   # which rule finds forced moves?
 python scripts/check_classes.py         # how often was each class really forced?
+python scripts/check_volatility.py      # do quiet spells come before large moves?
+python scripts/check_liquidity.py       # large moves through a thin order book
+python scripts/check_long_squeezes.py   # can futures positions show long squeezes in the indexes?
 python scripts/run_baselines.py         # forecasts 1, 4 and 24 hours ahead, scored on 2024
 python scripts/squeeze_or_ordinary.py   # squeeze or ordinary large move?
 python scripts/walk_forward.py          # forecasts for mid-2022 to 2024, a few minutes
@@ -97,7 +117,7 @@ The SEC refuses downloads that give no contact address, so set `SEC_CONTACT` to 
 Without it, prices for most delisted companies are left out.
 
 The data comes from [Binance's public archive](https://github.com/binance/binance-public-data/), FINRA,
-the SEC and Yahoo, and is stored in `data/`, which is not committed. Crypto prices and positions come daily,
+the SEC, Yahoo and the [CFTC](https://publicreporting.cftc.gov/), and is stored in `data/`, which is not committed. Crypto prices and positions come daily,
 a day or two late. Funding is published monthly, so until then it is estimated from minute data.
 
 `squeeze/index_members.csv` holds the index members of 25 December 2026. The S&P 500 list is from
@@ -121,6 +141,7 @@ added by hand. It needs updating when the indexes change.
 - `squeeze/data.py`: download and clean the data, one hourly table per coin
 - `squeeze/labels.py`: what counts as a squeeze, and what we forecast
 - `squeeze/detected.py`: sorts every large move into squeezes and other moves, for the dashboard
+- `squeeze/volatility.py`, `depth.py`, `futures.py`: volatility squeezes, order books, and index futures positions
 - `squeeze/features.py`: forecast inputs, using only past data
 - `squeeze/regimes.py`: market regimes, from simple rules and a statistical model
 - `squeeze/pipeline.py`: forecasts that only learn from the past

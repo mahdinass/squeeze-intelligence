@@ -1,0 +1,10 @@
+Order book under half of normal: 3.29% of all hours, 18% of 2713 large moves, 40% of 334 that also meet the short or long squeeze rule
+Large moves among hours with a thin book: 14%
+
+thin book: n=484, typical size 3.6x normal
+  price moved per dollar traded, against normal    1.38 (1.26 to 1.46)
+  part of the price given back in 24 hours (%)     0.04 (-0.66 to 0.58)
+
+full book: n=2229, typical size 2.6x normal
+  price moved per dollar traded, against normal    1.61 (1.56 to 1.66)
+  part of the price given back in 24 hours (%)     0.06 (-0.14 to 0.25)

@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from squeeze import stock_model
-from squeeze.detected import fund_moves, stock_moves
+from squeeze import futures, stock_model, volatility
+from squeeze.detected import fund_moves, mark_overlap, stock_moves
 from squeeze.stock_model import adjust_interest, later_splits, load, wide
 from squeeze.stocks import INDEX_FUNDS
 
@@ -60,7 +60,8 @@ def large_rises(rows: pd.DataFrame, prices: pd.DataFrame, reports: pd.DataFrame)
     from_sec = sorted(set(prices.loc[prices["source"] == "sec", "symbol"]))
     close[from_sec] = close[from_sec].ffill(limit=5)  # as in stock_model.build
     factor = later_splits(wide(prices, "split")).reindex(days)
-    return stock_moves(rows, close, adjust_interest(reports, factor), START)
+    volume = wide(prices, "volume").reindex(days) * close
+    return stock_moves(rows, close, volume, adjust_interest(reports, factor), START)
 
 
 def fund_rises(prices: pd.DataFrame) -> list[dict]:
@@ -70,10 +71,41 @@ def fund_rises(prices: pd.DataFrame) -> list[dict]:
     return fund_moves(wide(kept, "close"), counts, START)
 
 
+def fund_falls(prices: pd.DataFrame) -> list[dict]:
+    kept = prices[prices["symbol"].isin(INDEX_FUNDS)]
+    bought = futures.load().rename(columns={"long": "adjusted_interest"})
+    return fund_moves(wide(kept, "close"), bought, START, fall=True)
+
+
+def quiet_spells(prices: pd.DataFrame) -> tuple[list[dict], pd.DataFrame]:
+    """Volatility squeezes in every company with full daily prices that trades enough."""
+    members = load("member_prices")
+    prices = pd.concat([prices[prices["source"] == "yahoo"], members])
+    prices = prices[prices["date"] >= START - pd.Timedelta(days=300)]
+    close = wide(prices, "close")
+    dollars = (close * wide(prices, "volume")).rolling(20, min_periods=15).mean()
+    usable = (close >= stock_model.MIN_PRICE) & (dollars >= stock_model.MIN_DOLLAR_VOLUME)
+    return volatility.events(close, usable, START), close
+
+
 def index_members(symbols: set[str]) -> dict[str, list[str]]:
     """Members on 25 December 2026. The README says where the list comes from."""
     members = pd.read_csv("squeeze/index_members.csv").set_index("symbol")
     return {i: sorted(symbols & set(members.index[members[i] == 1])) for i in members}
+
+
+def write_quiet(found: list[dict], close: pd.DataFrame, names: pd.Series) -> None:
+    """A file of its own, loaded only when someone opens the volatility squeezes."""
+    symbols = sorted({e["symbol"] for e in found})
+    payload = {
+        "days": [f"{d:%Y-%m-%d}" for d in close.index],
+        "names": {s: tidy(names.get(s, "Unknown")) for s in symbols},
+        "indexes": index_members(set(symbols)),
+        "events": [volatility.packed(e, close[e["symbol"]]) for e in found],
+    }
+    text = json.dumps(payload, separators=(",", ":"), allow_nan=False)
+    Path("dashboard/quiet.js").write_text(f"window.QUIET={text};\n")
+    print(f"dashboard/quiet.js: {len(text) / 1e6:.1f} MB, {len(found):,} quiet spells")
 
 
 def main() -> None:
@@ -114,6 +146,11 @@ def main() -> None:
         chances = latest.set_index("symbol")["calibrated|price"].round(5).rename("chance_of_rise")
         chances.sort_values(ascending=False).to_csv(record)
 
+    moves = large_rises(rows, prices, reports) + fund_rises(prices) + fund_falls(prices)
+    quiet, daily = quiet_spells(prices)
+    mark_overlap(moves, quiet, daily.index)
+    write_quiet(quiet, daily, pd.concat([load("member_names")["name"], names]))
+
     payload = {
         "weeks": [f"{w:%Y-%m-%d}" for w in weeks],
         "typical": round(float(table["calibrated|price"].median() * 1e4)),
@@ -121,7 +158,7 @@ def main() -> None:
         "days": [f"{d:%Y-%m-%d}" for d in spy.index[spy.index >= START]],
         "reliability": json.loads(Path("results/reliability.json").read_text())["stocks"],
         "trading": TRADING,
-        "moves": large_rises(rows, prices, reports) + fund_rises(prices),
+        "moves": moves,
         "indexes": index_members(set(companies)),
         "companies": companies,
     }

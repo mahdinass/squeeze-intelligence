@@ -1,0 +1,24 @@
+
+US companies, daily: 3,297,923 bars, 2017-12 to 2024-12
+  A move over 2x normal, either way, within 10 bars
+    quiet now                      6.2% (4.9% to 8.2%)  typical furthest move 6.0%  n=75,995
+    all other bars                 8.4% (6.6% to 11.3%)  typical furthest move 6.4%  n=3,221,928
+  From the first close outside the band
+    after a quiet spell          ran on over 2x normal 3.9% (2.9% to 5.2%), still ahead after 10 bars 50% (48% to 51%)  n=34,944
+    other breakouts              ran on over 2x normal 6.5% (3.8% to 10.9%), still ahead after 10 bars 49% (47% to 50%)  n=160,929
+
+SPY and QQQ, daily: 3,512 bars, 2017-12 to 2024-12
+  A move over 2x normal, either way, within 10 bars
+    quiet now                     13.4% (4.0% to 26.5%)  typical furthest move 3.4%  n=82
+    all other bars                 9.0% (4.3% to 14.4%)  typical furthest move 3.4%  n=3,430
+  From the first close outside the band
+    after a quiet spell          ran on over 2x normal 5.9% (0.0% to 20.6%), still ahead after 10 bars 85% (69% to 97%)  n=34
+    other breakouts              ran on over 2x normal 5.5% (0.8% to 11.3%), still ahead after 10 bars 43% (34% to 51%)  n=181
+
+BTC, ETH and SOL, every four hours: 23,328 bars, 2020-07 to 2024-12
+  A move over 2x normal, either way, within 10 bars
+    quiet now                      5.7% (2.3% to 9.6%)  typical furthest move 3.8%  n=557
+    all other bars                10.0% (8.9% to 11.0%)  typical furthest move 3.7%  n=22,771
+  From the first close outside the band
+    after a quiet spell          ran on over 2x normal 5.7% (2.8% to 9.7%), still ahead after 10 bars 51% (43% to 59%)  n=281
+    other breakouts              ran on over 2x normal 11.8% (9.0% to 14.8%), still ahead after 10 bars 50% (47% to 55%)  n=1,129

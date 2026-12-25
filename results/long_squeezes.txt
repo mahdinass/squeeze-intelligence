@@ -1,0 +1,6 @@
+QQQ: 117 of 1896 days came before a large fall
+  large falls  cut by 15% or more:  21%, typical change -1.4%
+  other days   cut by 15% or more:  21%, typical change -0.9%
+SPY: 120 of 1896 days came before a large fall
+  large falls  cut by 15% or more:  15%, typical change +7.8%
+  other days   cut by 15% or more:  21%, typical change +2.0%

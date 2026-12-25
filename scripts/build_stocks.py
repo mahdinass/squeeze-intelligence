@@ -9,7 +9,7 @@ import sys
 
 import pandas as pd
 
-from squeeze import stocks
+from squeeze import futures, stocks
 from squeeze.data import DATA_DIR
 
 
@@ -24,10 +24,16 @@ def main() -> None:
     reports = stocks.read_short_interest()
     shorted = stocks.heavily_shorted(reports)
     symbols = sorted(set(reports.loc[shorted, "symbol"]))
+    # Index members that were never heavily shorted. Only the volatility squeezes use them.
+    members = pd.read_csv("squeeze/index_members.csv")["symbol"]
+    others = sorted(set(members) - set(symbols))
     if "--offline" not in sys.argv:
-        stocks.download_yahoo([*symbols, *stocks.INDEX_FUNDS], refresh="--refresh" in sys.argv)
+        wanted = [*symbols, *others, *stocks.INDEX_FUNDS]
+        stocks.download_yahoo(wanted, refresh="--refresh" in sys.argv)
+        futures.download()
     print(f"{len(symbols):,} companies were heavily shorted at least once")
 
+    names = reports[reports["symbol"].isin(others)].groupby("symbol")[["name"]].last()
     funds = reports[reports["symbol"].isin(stocks.INDEX_FUNDS)]
     reports = reports[reports["symbol"].isin(symbols)].assign(heavily_shorted=shorted)
     volume = stocks.read_short_volume(set(symbols))
@@ -55,6 +61,9 @@ def main() -> None:
     folder = DATA_DIR / "stocks"
     folder.mkdir(parents=True, exist_ok=True)
     reports.to_parquet(folder / "short_interest.parquet")
+    names.to_parquet(folder / "member_names.parquet")
+    more = [b for s in others if (b := stocks.read_yahoo(s)) is not None]
+    pd.concat(more).assign(source="yahoo").to_parquet(folder / "member_prices.parquet")
     funds.to_parquet(folder / "fund_interest.parquet")
     volume.to_parquet(folder / "short_volume.parquet")
     prices.to_parquet(folder / "prices.parquet", index=False)

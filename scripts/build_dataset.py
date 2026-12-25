@@ -4,7 +4,7 @@ import argparse
 import datetime as dt
 from concurrent.futures import ProcessPoolExecutor
 
-from squeeze import data
+from squeeze import data, depth
 
 # Binance publishes each day's files during the next day or two. Days it lacks are simply left out.
 YESTERDAY = dt.datetime.now(dt.UTC).date() - dt.timedelta(days=1)
@@ -19,6 +19,8 @@ def main() -> None:
     absent_files = [
         data.download_through(data.archive_files(coin, last_day), last_day) for coin in data.COINS
     ]
+    for coin in data.COINS:
+        print(f"{coin}: {depth.download(coin, last_day)} days of order book depth")
     with ProcessPoolExecutor(len(data.COINS)) as pool:
         tables = list(pool.map(data.build_hourly, data.COINS))
         fine = list(pool.map(data.build_five_minute, data.COINS))

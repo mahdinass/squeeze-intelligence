@@ -13,7 +13,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")  # one job per core already
 import numpy as np
 import pandas as pd
 
-from squeeze import data
+from squeeze import data, depth, volatility
 from squeeze.detected import crypto_moves
 from squeeze.features import price_features
 from squeeze.labels import large_move, strict_squeeze_signal
@@ -101,8 +101,19 @@ def coin_payload(coin: str, forecasts: pd.DataFrame) -> dict:
         steps = view[[f"{name}:{d}" for d in DRIVERS]].fillna(0) / 0.15
         letters = (steps.round().clip(-12, 12) + ord("m")).astype(int).to_numpy()
         payload[f"{name}Why"] = "".join(map(chr, letters.ravel()))
-    payload["moves"] = crypto_moves(table, START)
+    payload["moves"] = crypto_moves(table, depth.load(coin, table.index), START)
     return payload
+
+
+def quiet_spells() -> dict:
+    """Volatility squeezes on four-hour prices, up to the last full bar."""
+    close = pd.DataFrame({c: data.load(c, True)["close"] for c in data.COINS})
+    close = close[(close.index.hour % STEP == 0) & (close.index >= START - pd.Timedelta(days=60))]
+    found = volatility.events(close, close.notna(), START)
+    return {
+        "start": f"{close.index[0]:%Y-%m-%dT%H:%MZ}",
+        "events": [volatility.packed(e, close[e["symbol"]]) for e in found],
+    }
 
 
 def main() -> None:
@@ -121,6 +132,7 @@ def main() -> None:
         "drivers": list(DRIVERS),
         "typical": typical,
         "reliability": json.loads(Path("results/reliability.json").read_text())["crypto"],
+        "quiet": quiet_spells(),
         "coins": {coin: coin_payload(coin, forecasts) for coin in data.COINS},
     }
     text = json.dumps(payload, separators=(",", ":"), allow_nan=False)

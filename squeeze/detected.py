@@ -9,11 +9,14 @@ Classes, for both markets:
   than other large moves (results/classes.txt)
 - ordinary: no sign that positions were closing
 - waiting: the data needed to tell is missing or not published yet
+
+Volatility squeezes have their own rule and list, in `volatility`.
 """
 
 import numpy as np
 import pandas as pd
 
+from squeeze.depth import SIDE_HIT
 from squeeze.labels import (
     DIRECTIONS,
     QUIET_HOURS,
@@ -67,8 +70,12 @@ def crypto_classes(hour: pd.DataFrame, direction: str) -> pd.Series:
     return pd.Series(found, dtype=object).sort_index()
 
 
-def crypto_moves(table: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
-    """Every large hourly move since a date, with hourly price and open interest around it."""
+def crypto_moves(table: pd.DataFrame, book: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
+    """Every large hourly move since a date, with hourly price and open interest around it.
+
+    `book` is what was left in the order book each hour (see `depth.load`). `left` under
+    `depth.THIN` marks a liquidity squeeze, which can overlap with the other classes.
+    """
     hour, moves = describe_hour(table), []
     for direction, sign in DIRECTIONS.items():
         classes = crypto_classes(hour, direction)
@@ -77,6 +84,7 @@ def crypto_moves(table: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
             now, before, scaled = table.iloc[i], table.iloc[i - 1], hour.iloc[i]
             part = table.iloc[max(0, i - HOURS_BEFORE) : i + HOURS_AFTER + 1]
             later = table["close"].iloc[i + 24] if i + 24 < len(table) else np.nan
+            side = book[SIDE_HIT[direction]]
             buying = 100 * now["taker_buy_volume"] / now["volume"]
             moves.append(
                 {
@@ -90,7 +98,9 @@ def crypto_moves(table: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
                     "size": _round(sign * scaled["move"]),
                     "closing": _round(-scaled["positions"]),
                     "flow": _round(sign * scaled["flow"]),
+                    "left": _round(100 * side.iloc[i], 1),
                     "after": _change(later, now["close"]),
+                    "book": _numbers(100 * side.loc[part.index], 2),
                     "price": _numbers(part["close"], 5),
                     "open": _numbers(part["open_interest"]),
                 }
@@ -105,6 +115,23 @@ def stock_class(change: float | None) -> str:
     if change <= -100 * COVERING:
         return "squeeze"
     return "possible" if change < 0 else "ordinary"
+
+
+def futures_class(change: float | None) -> str:
+    """Class of a large index fall, from the change in contracts leveraged funds had bought (%).
+
+    There is no "squeeze" here on purpose. Before 2025 these holdings fell sharply no more often in
+    large falls than at other times (results/long_squeezes.txt), so a drop settles nothing.
+    """
+    if change is None:
+        return "waiting"
+    return "possible" if change < 0 else "ordinary"
+
+
+def traded(volume: pd.Series, i: int, peak: int) -> float | None:
+    """Average daily volume in dollars during a move, as a share of the 60 days before it."""
+    normal = volume.iloc[max(0, i - 59) : i + 1].mean()
+    return _round(100 * volume.iloc[i + 1 : i + 1 + max(1, peak)].mean() / normal, 0)
 
 
 def rise_weeks(rows: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
@@ -146,23 +173,25 @@ def _rise(
     zero: int,
     change: float | None,
     known: str | None,
+    fall: bool = False,
 ) -> dict:
-    """One large rise that starts on day `i`, with days counted from day `zero`."""
+    """One large rise or fall that starts on day `i`, with days counted from day `zero`."""
     window, first = price.iloc[i : i + HORIZON + 1], max(zero, i - DAYS_BEFORE)
     part = price.iloc[first : i + DAYS_AFTER + 1]
     seen = counts[(counts.index >= part.index[0]) & (counts.index <= part.index[-1])]
     end = i + HORIZON
+    furthest = window.min() if fall else window.max()
     later = price.iloc[end + 20] if end + 20 < len(price) else np.nan
     return {
         "symbol": symbol,
-        "kind": "short",
-        "class": stock_class(change),
+        "kind": "long" if fall else "short",
+        "class": futures_class(change) if fall else stock_class(change),
         "t": f"{price.index[i]:%Y-%m-%d}",
         "first": int(first - zero),
         "at": int(i - first),
-        "peak": int(np.nanargmax(window.to_numpy())),
+        "peak": int((np.nanargmin if fall else np.nanargmax)(window.to_numpy())),
         "known": known,
-        "move": _change(window.max(), window.iloc[0]),
+        "move": _change(furthest, window.iloc[0]),
         "positions": None if change is None else round(change, 2),
         "after": _change(later, window.iloc[-1]) if end < len(price) else None,
         "price": _numbers(part),
@@ -176,11 +205,15 @@ def _episodes(days: pd.DatetimeIndex) -> np.ndarray:
 
 
 def stock_moves(
-    rows: pd.DataFrame, close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp
+    rows: pd.DataFrame,
+    close: pd.DataFrame,
+    volume: pd.DataFrame,
+    reports: pd.DataFrame,
+    since: pd.Timestamp,
 ) -> list[dict]:
     """One entry per large rise. Days are counted from the first trading day on or after `since`.
 
-    `rows` is the weekly table, `close` daily prices and `reports` short interest with an
+    `rows` is the weekly table, `close` daily prices, `volume` dollars traded and `reports` short interest with an
     `adjusted_interest` column. Neighbouring weeks see the same rise, so they are merged, and the
     first week that meets the squeeze rule speaks for all of them.
     """
@@ -200,22 +233,26 @@ def stock_moves(
             move = _rise(symbol, close[symbol], counts, i, zero, change, known)
             if (move["class"] == "squeeze") != (group.at[start, "squeeze"] == 1):
                 raise ValueError(f"{symbol} {start:%Y-%m-%d} disagrees with the squeeze rule")
+            move["traded"] = traded(volume[symbol], i, move["peak"])
             moves.append(move)
     return sorted(moves, key=lambda m: m["t"])
 
 
-def fund_moves(close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
-    """Large rises in index funds, one column of `close` each.
+def fund_moves(
+    close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp, fall: bool = False
+) -> list[dict]:
+    """Large rises, or falls, in index funds, one column of `close` each.
 
-    A fund hardly ever rises 25% in ten days. As for crypto, a rise is large when it is more than
-    twice the normal size, here judged by the past 60 days. The rule on shares sold short is the
-    one for companies.
+    A fund hardly ever moves 25% in ten days. As for crypto, a move is large when it is more than
+    twice the normal size, here judged by the past 60 days. `reports` counts shares sold short for
+    rises, with the rule for companies, and futures bought by leveraged funds for falls.
     """
     days, zero, moves = close.index, close.index.searchsorted(since), []
     for symbol, price in close.items():
         normal = np.log(price).diff().rolling(60).std() * np.sqrt(HORIZON)
-        ahead = price.shift(-1)[::-1].rolling(HORIZON, min_periods=1).max()[::-1]
-        size = np.log(ahead / price) / normal
+        ahead = price.shift(-1)[::-1].rolling(HORIZON, min_periods=1)
+        ahead = (ahead.min() if fall else ahead.max())[::-1]
+        size = (-1 if fall else 1) * np.log(ahead / price) / normal
         starts = days[(size > FUND_SIZE) & (days >= since)]
         if not len(starts):
             continue
@@ -224,6 +261,18 @@ def fund_moves(close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp) 
             i, change, known = days.get_loc(start), None, None
             if i + HORIZON < len(days):
                 change, known = compare_counts(counts, start, days[i + HORIZON])
-            move = _rise(symbol, price, counts, i, zero, change, known)
+            move = _rise(symbol, price, counts, i, zero, change, known, fall)
             moves.append(move | {"fund": True, "size": round(float(size[start]), 3)})
     return sorted(moves, key=lambda m: m["t"])
+
+
+def mark_overlap(moves: list[dict], quiet: list[dict], days: pd.DatetimeIndex) -> None:
+    """Note on each stock move whether it ran during a volatility squeeze of the same stock."""
+    spans = {}
+    for entry in quiet:
+        if entry["class"] == "squeeze":
+            spans.setdefault((entry["symbol"], entry["up"]), []).append((entry["i"], entry["end"]))
+    for move in moves:
+        i = days.get_loc(pd.Timestamp(move["t"]))
+        near = spans.get((move["symbol"], move["kind"] == "short"), [])
+        move["quiet"] = any(a < i + move["peak"] and i < b for a, b in near)

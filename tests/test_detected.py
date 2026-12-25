@@ -57,7 +57,7 @@ def stock_case(after: float | None, last_day: int = 80) -> list[dict]:
         },
         index=DAYS[[25]],
     )
-    return detected.stock_moves(rows, close, reports, DAYS[0])
+    return detected.stock_moves(rows, close, close * 1e6, reports, DAYS[0])
 
 
 def test_stock_rises_are_classed_by_the_change_in_shares_short():

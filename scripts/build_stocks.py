@@ -44,16 +44,20 @@ def main() -> None:
     both = volume.merge(yahoo[["date", "symbol", "volume"]], on=["date", "symbol"])
     scale = float((both["volume"] / both["off_exchange_volume"]).median())
     print(f"total volume is typically {scale:.2f} times off-exchange volume")
-    everything = stocks.sec_bars(sec, reports, volume, scale)
-    missing = everything[~everything["symbol"].isin(set(yahoo["symbol"]))]
-    prices = pd.concat([yahoo.assign(source="yahoo"), missing.assign(source="sec")])
+    parts = [yahoo.assign(source="yahoo")]
+    if len(sec):
+        everything = stocks.sec_bars(sec, reports, volume, scale)
+        missing = everything[~everything["symbol"].isin(set(yahoo["symbol"]))]
+        parts.append(missing.assign(source="sec"))
+    prices = pd.concat(parts)
 
     folder = DATA_DIR / "stocks"
     folder.mkdir(parents=True, exist_ok=True)
     reports.to_parquet(folder / "short_interest.parquet")
     volume.to_parquet(folder / "short_volume.parquet")
     prices.to_parquet(folder / "prices.parquet", index=False)
-    everything.to_parquet(folder / "sec_prices.parquet", index=False)
+    if len(sec):
+        everything.to_parquet(folder / "sec_prices.parquet", index=False)
 
     priced = prices.groupby("symbol")["date"].agg(["min", "max"])
     flagged = reports[reports["heavily_shorted"]].join(priced, on="symbol")

@@ -238,6 +238,8 @@ def read_sec_prices(calendar: pd.DatetimeIndex) -> pd.DataFrame:
     """
     with ProcessPoolExecutor() as pool:
         frames = list(pool.map(_sec_file, sorted((RAW / "sec").glob("cnsfails*.zip"))))
+    if not frames:
+        return pd.DataFrame(columns=["date", "symbol", "close"])
     records = pd.concat(frames, ignore_index=True)
     records["close"] = pd.to_numeric(records["close"], "coerce")
     records["settled"] = pd.to_datetime(records["settled"], format="%Y%m%d", errors="coerce")

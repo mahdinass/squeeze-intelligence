@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from squeeze import signals
+from squeeze import implied, signals
 
 HOURS = pd.date_range("2023-01-01", periods=24 * 60, freq="h")
 
@@ -52,3 +52,23 @@ def test_company_ranking_never_learns_from_the_future():
     after = signals.rank_companies(changed, ["x"], end, first, gap)
     early = before.index < "2021-07-01"
     pd.testing.assert_series_equal(before[early], after[early])
+
+
+def test_volatility_table_separates_past_and_future():
+    hours = pd.date_range("2023-01-01", periods=24 * 90, freq="h")
+    steps = np.where(np.arange(len(hours)) < 24 * 45, 0.001, 0.01) * np.tile(
+        [1, -1], len(hours) // 2
+    )
+    table = pd.DataFrame(
+        {"close": np.exp(np.cumsum(steps)), "open_interest": 1.0, "funding": 0.0}, hours
+    )
+    out = implied.volatility_table(table)
+    before = out.loc["2023-02-14"]
+    quiet, wild = (s * np.sqrt(365 * 24) * 100 for s in (0.001, 0.01))
+    assert np.exp(before["past_7d"]) == pytest.approx(quiet)
+    assert before["realised"] > 0.95 * wild
+
+
+def test_selling_volatility_gains_when_little_happens():
+    dvol, realised = pd.Series([50.0, 50.0]), pd.Series([40.0, 60.0])
+    assert list(implied.sell_gain(dvol, realised)) == [9.0, -11.0]

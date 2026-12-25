@@ -1,0 +1,10 @@
+2,332 coin days, 2021-07-01 to 2024-12-01
+
+Average error of each estimate of the next 30 days (volatility points)
+  ours  size 13.01   too high by  3.96
+  dvol  size 15.21   too high by  9.04
+
+Gain per trade in volatility points after costs, 99.6% range
+       sell every day               4.69 (-2.01 to 11.52)  over every day -0.00 (-6.70 to 6.83)  worst -70  n=2,332  2021: 19.3, 2022: 5.6, 2023: 3.2, 2024: 1.0
+       11 sell expensive options    7.06 (-4.14 to 15.37)  over every day  2.37 (-8.83 to 10.68)  worst -70  n=1,387  2021: 19.2, 2022: 6.5, 2023: 8.0, 2024: 2.1
+       12 trade both ways           3.36 (-4.78 to 11.25)  over every day -1.33 (-9.47 to 6.56)  worst -70  n=2,021  2021: 18.8, 2022: 6.2, 2023: -2.6, 2024: 0.9

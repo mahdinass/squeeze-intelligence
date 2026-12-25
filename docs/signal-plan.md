@@ -87,3 +87,23 @@ points in costs. That is an approximation: a real trade needs many options and d
 With twelve ideas tried, the pass mark is 99.6% confidence against **both** comparisons, using resampled
 quarters because 30-day trades overlap. The two-thirds-of-years rule is unchanged. Selling volatility earns small gains and
 sometimes takes very large losses, so the worst trade is reported next to the average.
+
+## Round 3 result: neither passed
+
+See `results/signals_round_3.txt`. Our estimate of the next 30 days was closer than the options market's
+(13.0 points off on average, against 15.2), though much of that gap is because option prices include a premium for risk.
+Selling only expensive options (11) gained 7.1 points per trade (-4.1 to 15.4) and was positive in
+all four years, but the range includes zero, and the worst trade lost 70 points. Trading both ways (12) did no
+better than selling every day.
+
+## The search stops at twelve
+
+Going on until something passes would only find luck. Three signals were positive in development without
+passing: 7, 8 and 11. They are now frozen as candidates.
+
+**A change to the plan, made before looking:** the plan kept 2025 and 2026 for signals that passed. The
+three candidates now get that one look, but only as a filter. A candidate whose average gain there is not above zero is
+dropped. One that is above zero goes on to paper trading, and still does not count as proven.
+
+**Paper trading** starts on 25 December 2026, with the rules exactly as they are in this commit. A candidate becomes a signal
+only if its gain on paper is above zero with 95% confidence.

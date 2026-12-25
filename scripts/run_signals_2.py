@@ -91,7 +91,8 @@ def main() -> None:
     result = Path(f"results/signals_round_2{'_second_look' if look else ''}.txt")
     if look and result.exists():
         sys.exit(f"The second look has already been taken. See {result}")
-    text = "\n".join(crypto(look) + stocks(look))
+    # The second look is only for the frozen candidates, 7 and 8.
+    text = "\n".join(crypto(look) + ([] if look else stocks(look)))
     print(text)
     result.write_text(text + "\n")
 

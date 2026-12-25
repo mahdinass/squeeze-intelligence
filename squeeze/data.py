@@ -54,6 +54,7 @@ def archive_files(coin: str, last_month: dt.date) -> list[str]:
     for month in _months(first_price, last_month):
         files += [
             f"um/monthly/klines/{perp}/1h/{perp}-1h-{month}.zip",
+            f"um/monthly/klines/{perp}/5m/{perp}-5m-{month}.zip",
             f"um/monthly/premiumIndexKlines/{perp}/1h/{perp}-1h-{month}.zip",
             f"um/monthly/fundingRate/{perp}/{perp}-fundingRate-{month}.zip",
         ]
@@ -114,22 +115,27 @@ def _read_all(folder: str, columns: list[str] | None = None) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def _read_klines(folder: str) -> pd.DataFrame:
+def _read_klines(folder: str, step: str = "1h") -> pd.DataFrame:
     bars = _read_all(folder, KLINE_COLUMNS)
-    closes_at = pd.to_datetime(bars["open_time"], unit="ms") + pd.Timedelta(hours=1)
+    closes_at = pd.to_datetime(bars["open_time"], unit="ms") + pd.Timedelta(step)
     bars.index = pd.DatetimeIndex(closes_at.astype("datetime64[ns]"), name="time")
     return bars[~bars.index.duplicated()].sort_index()
+
+
+def _open_interest(metrics: pd.DataFrame) -> pd.Series:
+    """Raw five-minute readings. Zeros in the archive mean 'missing'."""
+    times = pd.to_datetime(metrics["create_time"]).astype("datetime64[ns]")
+    level = pd.Series(metrics["sum_open_interest"].to_numpy(float), index=times)
+    level = level.where(level > 0).dropna()
+    return level[~level.index.duplicated()].sort_index()
 
 
 def hourly_open_interest(metrics: pd.DataFrame) -> pd.DataFrame:
     """Open interest at each hour's close, and its steepest 15-minute fall within the hour.
 
-    The fall is a log change (negative when positions close). Zeros in the archive mean 'missing'.
+    The fall is a log change (negative when positions close).
     """
-    times = pd.to_datetime(metrics["create_time"]).astype("datetime64[ns]")
-    level = pd.Series(metrics["sum_open_interest"].to_numpy(float), index=times)
-    level = level.where(level > 0).dropna()
-    level = level[~level.index.duplicated()].sort_index()
+    level = _open_interest(metrics)
     log_level = np.log(level)
     earlier = log_level.reindex(level.index - pd.Timedelta(minutes=15)).to_numpy()
     hour = level.index.ceil("1h")
@@ -164,6 +170,18 @@ def build_hourly(coin: str) -> pd.DataFrame:
     return table.join(_hourly_liquidations(coin_margined))
 
 
+def build_five_minute(coin: str) -> pd.DataFrame:
+    """Prices, volume and open interest every five minutes, stamped at each bar's close."""
+    perp = f"{coin}USDT"
+    bars = _read_klines(f"um/monthly/klines/{perp}/5m", "5min")
+    grid = pd.date_range(bars.index[0], bars.index[-1], freq="5min", name="time")
+    table = bars[["close", "volume", "taker_buy_volume"]].astype(float).reindex(grid)
+    # Readings are stamped a few seconds to minutes late at times: only ever look backwards.
+    level = _open_interest(_read_all(f"um/daily/metrics/{perp}"))
+    table["open_interest"] = level.reindex(grid, method="ffill", tolerance=pd.Timedelta("10min"))
+    return table
+
+
 def _hourly_liquidations(contract: str) -> pd.DataFrame:
     """Forced buying and selling as a share of volume, on the coin-margined contract."""
     folder = f"cm/daily/liquidationSnapshot/{contract}"
@@ -187,7 +205,7 @@ def _hourly_liquidations(contract: str) -> pd.DataFrame:
     ).replace([np.inf, -np.inf], np.nan)
 
 
-def load(coin: str, include_final_test: bool = False) -> pd.DataFrame:
+def load(coin: str, include_final_test: bool = False, step: str = "hourly") -> pd.DataFrame:
     """Load a prepared table. The final test period is hidden unless asked for."""
-    table = pd.read_parquet(DATA_DIR / "hourly" / f"{coin}.parquet")
+    table = pd.read_parquet(DATA_DIR / step / f"{coin}.parquet")
     return table if include_final_test else table[table.index < FINAL_TEST_START]

@@ -82,3 +82,49 @@ def coarsen(table: pd.DataFrame, detail: str) -> pd.DataFrame:
     )[published]
     readings.index = readings.index + delay
     return table.assign(**readings.reindex(index, method="ffill"))
+
+
+def fine_features(fine: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Inputs from five-minute bars, one row per hour: (price and volume, positioning).
+
+    The positioning part splits every five-minute change in open interest four ways: positions
+    opened or closed, while the price rose or fell. Opening in a rise suggests new buyers;
+    opening in a fall, new short sellers. An hourly total cancels these against each other.
+    """
+    hour, day = 12, 288
+    returns = np.log(fine["close"]).diff()
+    vol = returns.rolling(30 * day, min_periods=15 * day).std()
+    volume = fine["volume"].where(fine["volume"] > 0)
+    price = {}
+    for bars, label in ((3, "15m"), (6, "30m")):
+        price[f"return_{label}"] = returns.rolling(bars).sum() / (vol * bars**0.5)
+        price[f"volume_{label}"] = np.log(
+            fine["volume"].rolling(bars).mean() / volume.rolling(30 * day, min_periods=day).mean()
+        )
+        bought = fine["taker_buy_volume"].rolling(bars).sum()
+        price[f"flow_{label}"] = 2 * bought / fine["volume"].rolling(bars).sum() - 1
+    for bars, label in ((hour, "1h"), (day, "24h")):
+        price[f"rough_{label}"] = np.log(returns.rolling(bars).std() / vol)
+        price[f"largest_{label}"] = returns.abs().rolling(bars).max() / vol
+
+    change = np.log(fine["open_interest"]).diff()
+    typical = change.rolling(30 * day, min_periods=15 * day).std()
+    positions = {}
+    for bars, label in ((3, "15m"), (6, "30m")):
+        positions[f"oi_change_{label}"] = change.rolling(bars).sum() / (typical * bars**0.5)
+    kinds = {
+        "opened_rising": change.clip(lower=0) * (returns > 0),
+        "opened_falling": change.clip(lower=0) * (returns < 0),
+        "closed_rising": -change.clip(upper=0) * (returns > 0),
+        "closed_falling": -change.clip(upper=0) * (returns < 0),
+    }
+    for name, part in kinds.items():
+        for bars, label in ((hour, "1h"), (day, "24h"), (7 * day, "168h")):
+            enough = int(bars * 0.9)
+            total = part.rolling(bars, min_periods=enough).sum()
+            positions[f"{name}_{label}"] = total / (typical * bars**0.5)
+    on_the_hour = fine.index.minute == 0
+    return tuple(
+        pd.DataFrame(block).replace([np.inf, -np.inf], np.nan)[on_the_hour]
+        for block in (price, positions)
+    )

@@ -1,0 +1,129 @@
+
+
+=== strict squeeze ===
+AUC with price alone, blended models: 0.673
+
+AUC gain, blended models
+                                                   mid-2022 to 2023                     2024                      all
+hourly positioning, over price              +0.020 [+0.004, +0.036]  +0.030 [+0.012, +0.050]  +0.028 [+0.015, +0.040]
+5-min price, over price                     +0.000 [-0.007, +0.010]  +0.005 [-0.004, +0.013]  +0.002 [-0.005, +0.008]
+hourly positioning, over 5-min price        +0.020 [+0.006, +0.033]  +0.028 [+0.009, +0.047]  +0.026 [+0.013, +0.036]
+5-min positioning, over 5-min price         +0.020 [+0.003, +0.034]  +0.033 [+0.014, +0.055]  +0.027 [+0.013, +0.041]
+5-min positioning, over hourly positioning  +0.000 [-0.011, +0.009]  +0.005 [-0.006, +0.019]  +0.001 [-0.007, +0.011]
+
+AUC gain, short only
+                                                                all
+hourly positioning, over price              +0.041 [+0.016, +0.064]
+5-min price, over price                     +0.007 [-0.004, +0.016]
+hourly positioning, over 5-min price        +0.034 [+0.011, +0.056]
+5-min positioning, over 5-min price         +0.032 [+0.007, +0.056]
+5-min positioning, over hourly positioning  -0.002 [-0.016, +0.009]
+
+AUC gain, long only
+                                                                all
+hourly positioning, over price              +0.015 [+0.003, +0.029]
+5-min price, over price                     -0.003 [-0.013, +0.006]
+hourly positioning, over 5-min price        +0.017 [+0.004, +0.029]
+5-min positioning, over 5-min price         +0.021 [+0.006, +0.038]
+5-min positioning, over hourly positioning  +0.004 [-0.010, +0.019]
+
+Brier skill over the historical average, %, blend
+                                     2023 to 2024
+price                        +0.02 [-0.48, +0.48]
+price+positioning            +0.61 [+0.09, +1.13]
+fine price+fine positioning  +0.36 [-0.29, +1.21]
+
+Brier skill over the historical average, %, calibrated
+                                     2023 to 2024
+price                        +0.25 [-0.24, +0.71]
+price+positioning            +0.76 [+0.34, +1.09]
+fine price+fine positioning  +0.74 [+0.28, +1.21]
+ 1h ahead: forecast/actual 1.15; top 5% forecast 1.2%, happened 1.2%, usual 0.3%
+ 4h ahead: forecast/actual 1.10; top 5% forecast 3.2%, happened 3.8%, usual 1.2%
+24h ahead: forecast/actual 1.10; top 5% forecast 16.4%, happened 12.6%, usual 6.9%
+
+
+=== squeeze ===
+AUC with price alone, blended models: 0.703
+
+AUC gain, blended models
+                                                   mid-2022 to 2023                     2024                      all
+hourly positioning, over price              +0.010 [+0.002, +0.018]  +0.011 [-0.002, +0.024]  +0.012 [+0.003, +0.019]
+5-min price, over price                     +0.000 [-0.005, +0.005]  +0.003 [-0.002, +0.007]  +0.001 [-0.002, +0.005]
+hourly positioning, over 5-min price        +0.009 [+0.000, +0.017]  +0.010 [-0.002, +0.022]  +0.011 [+0.003, +0.018]
+5-min positioning, over 5-min price         +0.010 [-0.002, +0.021]  +0.024 [+0.007, +0.044]  +0.016 [+0.006, +0.025]
+5-min positioning, over hourly positioning  +0.001 [-0.006, +0.007]  +0.015 [+0.002, +0.027]  +0.005 [-0.001, +0.012]
+
+AUC gain, short only
+                                                                all
+hourly positioning, over price              +0.017 [+0.004, +0.028]
+5-min price, over price                     +0.003 [-0.001, +0.007]
+hourly positioning, over 5-min price        +0.016 [+0.004, +0.027]
+5-min positioning, over 5-min price         +0.022 [+0.006, +0.036]
+5-min positioning, over hourly positioning  +0.006 [-0.004, +0.015]
+
+AUC gain, long only
+                                                                all
+hourly positioning, over price              +0.006 [-0.003, +0.015]
+5-min price, over price                     -0.000 [-0.007, +0.005]
+hourly positioning, over 5-min price        +0.005 [-0.003, +0.013]
+5-min positioning, over 5-min price         +0.010 [-0.001, +0.022]
+5-min positioning, over hourly positioning  +0.005 [-0.003, +0.012]
+
+Brier skill over the historical average, %, blend
+                                     2023 to 2024
+price                        +1.64 [-0.05, +2.94]
+price+positioning            +1.65 [+0.34, +2.78]
+fine price+fine positioning  +1.49 [+0.00, +2.79]
+
+Brier skill over the historical average, %, calibrated
+                                     2023 to 2024
+price                        +1.75 [+0.52, +2.65]
+price+positioning            +1.88 [+1.08, +2.61]
+fine price+fine positioning  +1.98 [+1.18, +2.67]
+ 1h ahead: forecast/actual 1.11; top 5% forecast 2.2%, happened 2.6%, usual 0.5%
+ 4h ahead: forecast/actual 1.09; top 5% forecast 6.4%, happened 7.3%, usual 1.9%
+24h ahead: forecast/actual 1.09; top 5% forecast 26.8%, happened 27.8%, usual 10.8%
+
+
+=== any large move ===
+AUC with price alone, blended models: 0.685
+
+AUC gain, blended models
+                                                   mid-2022 to 2023                     2024                      all
+hourly positioning, over price              -0.003 [-0.007, +0.002]  -0.008 [-0.016, +0.000]  -0.004 [-0.008, -0.000]
+5-min price, over price                     +0.007 [+0.001, +0.011]  +0.003 [-0.002, +0.009]  +0.006 [+0.002, +0.010]
+hourly positioning, over 5-min price        -0.005 [-0.010, -0.001]  -0.006 [-0.012, +0.000]  -0.005 [-0.008, -0.002]
+5-min positioning, over 5-min price         -0.010 [-0.015, -0.005]  -0.013 [-0.021, -0.005]  -0.011 [-0.015, -0.007]
+5-min positioning, over hourly positioning  -0.005 [-0.008, -0.002]  -0.007 [-0.012, -0.003]  -0.006 [-0.008, -0.003]
+
+AUC gain, short only
+                                                                all
+hourly positioning, over price              -0.006 [-0.012, -0.001]
+5-min price, over price                     +0.005 [-0.001, +0.011]
+hourly positioning, over 5-min price        -0.006 [-0.011, -0.002]
+5-min positioning, over 5-min price         -0.012 [-0.018, -0.005]
+5-min positioning, over hourly positioning  -0.005 [-0.009, -0.000]
+
+AUC gain, long only
+                                                                all
+hourly positioning, over price              -0.002 [-0.007, +0.003]
+5-min price, over price                     +0.007 [+0.003, +0.012]
+hourly positioning, over 5-min price        -0.004 [-0.009, +0.002]
+5-min positioning, over 5-min price         -0.010 [-0.017, -0.003]
+5-min positioning, over hourly positioning  -0.006 [-0.011, -0.002]
+
+Brier skill over the historical average, %, blend
+                                     2023 to 2024
+price                        +3.29 [+2.31, +4.41]
+price+positioning            +3.10 [+2.04, +4.25]
+fine price+fine positioning  +3.02 [+1.97, +4.07]
+
+Brier skill over the historical average, %, calibrated
+                                     2023 to 2024
+price                        +3.27 [+2.57, +3.99]
+price+positioning            +3.09 [+2.35, +3.82]
+fine price+fine positioning  +3.07 [+2.37, +3.82]
+ 1h ahead: forecast/actual 0.91; top 5% forecast 6.3%, happened 7.1%, usual 1.8%
+ 4h ahead: forecast/actual 0.93; top 5% forecast 17.6%, happened 22.0%, usual 7.0%
+24h ahead: forecast/actual 0.93; top 5% forecast 53.6%, happened 61.2%, usual 34.7%

@@ -35,7 +35,9 @@ COMPARISONS = {
 DRAWS = 200
 
 
-def gains(rows: pd.DataFrame, pairs: dict, metric: str = "auc") -> pd.DataFrame:
+def gains(
+    rows: pd.DataFrame, pairs: dict, metric: str = "auc", kinds: tuple[str, ...] = MODELS
+) -> pd.DataFrame:
     """Average gain of each comparison over all cells, with a 95% range."""
     weeks = pd.DatetimeIndex(rows["time"]).to_period("W")
     calendar = weeks.unique().sort_values()
@@ -47,7 +49,7 @@ def gains(rows: pd.DataFrame, pairs: dict, metric: str = "auc") -> pd.DataFrame:
     for index in rows.groupby(["direction", "horizon"]).indices.values():
         cell, week = rows.iloc[index], position[index]
         y, average = cell["target"].to_numpy(), cell["average"].to_numpy()
-        for kind in MODELS:
+        for kind in kinds:
             scores = {}
             for name in names:
                 p = cell[f"{kind}|{name}"].to_numpy()

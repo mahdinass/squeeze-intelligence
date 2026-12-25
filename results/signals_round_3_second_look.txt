@@ -1,0 +1,10 @@
+1,340 coin days, 2025-01-01 to 2026-11-01
+
+Average error of each estimate of the next 30 days (volatility points)
+  ours  size 10.70   too high by -0.01
+  dvol  size  9.65   too high by  1.41
+
+Gain per trade in volatility points after costs, 99.6% range
+       sell every day              -1.88 (-8.43 to 2.28)  over every day  0.00 (-6.56 to 4.16)  worst -50  n=1,340  2025: -1.9, 2026: -1.8
+       11 sell expensive options   -2.16 (-10.38 to 2.43)  over every day -0.28 (-8.50 to 4.30)  worst -50  n=566  2025: -2.8, 2026: -1.2
+       12 trade both ways          -2.71 (-5.90 to 0.04)  over every day -0.83 (-4.02 to 1.91)  worst -50  n=978  2025: -3.1, 2026: -2.2

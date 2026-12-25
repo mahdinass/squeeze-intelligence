@@ -107,3 +107,25 @@ dropped. One that is above zero goes on to paper trading, and still does not cou
 
 **Paper trading** starts on 25 December 2026, with the rules exactly as they are in this commit. A candidate becomes a signal
 only if its gain on paper is above zero with 95% confidence.
+
+## The one look at 2025 and 2026
+
+| Candidate | Development | 2025 and 2026 | Verdict |
+|---|---|---|---|
+| 7. Buy after forced selling | 0.18% per trade | 0.19% (-0.70 to 1.13) | Kept, not proven |
+| 8. Collect funding | 3.3% a year above cash | 4.0% a year *below* cash | Dropped |
+| 11. Sell expensive options | 7.1 points per trade | -2.2 points (-10.4 to 2.4) | Dropped |
+
+## Round 4: the survivor on coins it has never seen, written before testing
+
+With about 73 trades a year on three coins, paper trading would need decades to settle a gain this small. A quicker
+fair test is to apply the frozen rule to other coins. None of their returns have been looked at.
+
+- **Coins:** XRP, BNB, ADA, DOGE, AVAX, LINK, DOT, LTC, BCH, TRX, ATOM, ETC, UNI, NEAR and FIL. They were picked
+  because they are large and have been listed throughout, before any results were seen.
+- **Period:** January 2022 to November 2026.
+- **Rule:** exactly signal 7. Costs are 0.2% per round trip, because these coins are less traded.
+- **Passes if:** the gain over the coin's usual 24 hours is above zero with 95% confidence, resampling months, **and** it beats
+  buying after other large falls with 95% confidence.
+
+If it fails, the search ends here and the answer is that we found no trading signal in this data.

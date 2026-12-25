@@ -5,6 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. PYTHONWARNINGS=ignore
 python scripts/build_dataset.py > /dev/null
+python scripts/paper_trade.py
 python scripts/build_dashboard.py
 python scripts/build_stocks.py --refresh
 python scripts/build_stock_dashboard.py

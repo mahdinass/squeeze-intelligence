@@ -47,3 +47,38 @@ def pressure_features(table: pd.DataFrame) -> pd.DataFrame:
     out["premium_4h"] = premium.rolling(4).mean() * 1e4
     out["premium_24h"] = premium.rolling(24).mean() * 1e4
     return pd.DataFrame(out).replace([np.inf, -np.inf], np.nan)
+
+
+DETAIL_LEVELS = ("hourly", "daily", "weekly", "twice monthly")
+STOCK_REPORT_DELAY = pd.Timedelta(days=11)  # about eight business days, as for US short interest
+
+
+def coarsen(table: pd.DataFrame, detail: str) -> pd.DataFrame:
+    """The same market, seen through positioning data that is published less often.
+
+    Open interest becomes the last published reading, held until the next one. Funding and
+    premium become their average since the previous reading. Prices and volume are untouched.
+    'twice monthly' copies US short interest: readings mid-month and at month end, with a delay.
+    """
+    if detail == "hourly":
+        return table
+    index = table.index
+    midnight = index.hour == 0
+    if detail == "daily":
+        published, delay = midnight, pd.Timedelta(0)
+    elif detail == "weekly":
+        published, delay = midnight & (index.dayofweek == 0), pd.Timedelta(0)
+    elif detail == "twice monthly":
+        published, delay = midnight & np.isin(index.day, [1, 16]), STOCK_REPORT_DELAY
+    else:
+        raise ValueError(f"unknown detail: {detail}")
+    period = pd.Series(published, index=index).shift(1, fill_value=False).cumsum()
+    readings = pd.DataFrame(
+        {
+            "open_interest": table["open_interest"].ffill(limit=6),
+            "funding": table["funding"].groupby(period).transform("mean"),
+            "premium": table["premium"].groupby(period).transform("mean"),
+        }
+    )[published]
+    readings.index = readings.index + delay
+    return table.assign(**readings.reindex(index, method="ffill"))

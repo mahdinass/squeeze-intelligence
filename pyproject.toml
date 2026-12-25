@@ -3,7 +3,7 @@ name = "squeeze-intelligence"
 version = "0.1.0"
 description = "Market regime and squeeze forecasting research on crypto perpetual futures"
 requires-python = ">=3.11"
-dependencies = ["numpy", "pandas>=2.2", "pyarrow", "scikit-learn>=1.5"]
+dependencies = ["hmmlearn", "numpy", "pandas>=2.2", "pyarrow", "scikit-learn>=1.5"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
@@ -17,6 +17,7 @@ packages = ["squeeze"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+filterwarnings = ["ignore:Setting the shape on a NumPy array:DeprecationWarning"]
 
 [tool.ruff]
 line-length = 100

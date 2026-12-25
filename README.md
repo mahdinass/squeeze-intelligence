@@ -7,7 +7,7 @@ It is research, not trading advice. No result here has been shown to make money.
 
 ## Status
 
-Phase 1 of 3. The dataset, squeeze rules and baseline forecasts are done. Regime detection is next.
+Phase 1 of 3. So far, regimes have not improved the forecasts. Detailed positioning data helps a little.
 
 | Phase | Markets | Question |
 |---|---|---|
@@ -17,7 +17,10 @@ Phase 1 of 3. The dataset, squeeze rules and baseline forecasts are done. Regime
 
 A second question runs through all phases: how much does the detail of positioning data matter?
 
-**Findings so far:** [01. Squeeze rules and baselines](docs/findings/01-rules-and-baselines.md)
+**Findings so far**
+
+- [01. Squeeze rules and baselines](docs/findings/01-rules-and-baselines.md)
+- [02. Market regimes and data detail](docs/findings/02-regimes-and-data-detail.md)
 
 ## Run it
 
@@ -29,6 +32,9 @@ python scripts/build_dataset.py         # downloads about 8,000 small files, onc
 python scripts/compare_definitions.py   # which rule finds forced moves?
 python scripts/run_baselines.py         # forecasts 1, 4 and 24 hours ahead, scored on 2024
 python scripts/squeeze_or_ordinary.py   # squeeze or ordinary large move?
+python scripts/walk_forward.py          # forecasts for mid-2022 to 2024, a few minutes
+python scripts/report_regimes.py        # do regimes help, and how much detail is needed?
+python scripts/detail_and_detection.py  # can coarse data still recognise forced moves?
 pytest
 ```
 
@@ -51,6 +57,7 @@ and is stored in `data/`, which is not committed.
 - `squeeze/data.py`: download and clean the data, one hourly table per coin
 - `squeeze/labels.py`: what counts as a squeeze, and what we forecast
 - `squeeze/features.py`: forecast inputs, using only past data
+- `squeeze/regimes.py`: market regimes, from simple rules and a statistical model
 - `squeeze/evaluate.py`: scores and uncertainty ranges
 - `scripts/`: experiments, with their output in `results/`
 

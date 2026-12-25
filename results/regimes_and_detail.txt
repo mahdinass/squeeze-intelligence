@@ -1,0 +1,144 @@
+
+
+=== squeeze ===
+AUC with price alone: mid-2022 to 2023 0.678, 2024 0.731, all 0.695
+
+AUC gain
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.006 [-0.003, +0.014]  +0.007 [-0.005, +0.019]  +0.007 [-0.000, +0.014]
+regime rules, over price                    -0.003 [-0.007, +0.002]  -0.006 [-0.015, +0.005]  -0.001 [-0.006, +0.004]
+regime rules, over price and positioning    -0.009 [-0.018, -0.001]  -0.013 [-0.023, -0.002]  -0.010 [-0.017, -0.004]
+hidden regimes, over price and positioning  +0.000 [-0.005, +0.006]  +0.000 [-0.005, +0.006]  +0.001 [-0.003, +0.006]
+daily positioning, over price               +0.003 [-0.005, +0.011]  +0.005 [-0.007, +0.018]  +0.005 [-0.003, +0.011]
+weekly positioning, over price              -0.003 [-0.011, +0.005]  +0.007 [-0.002, +0.016]  +0.002 [-0.004, +0.008]
+twice-monthly positioning, over price       -0.004 [-0.010, +0.002]  -0.002 [-0.009, +0.005]  -0.002 [-0.007, +0.003]
+
+Brier skill gain, % points
+                                                              all
+positioning, over price                      -0.59 [-1.76, +0.18]
+regime rules, over price                     -0.00 [-0.31, +0.29]
+regime rules, over price and positioning     -2.04 [-4.06, -0.50]
+hidden regimes, over price and positioning   -0.29 [-0.59, -0.02]
+daily positioning, over price                -1.22 [-3.90, +0.32]
+weekly positioning, over price              -4.17 [-12.10, +0.25]
+twice-monthly positioning, over price        -0.53 [-1.47, +0.01]
+
+AUC gain, short squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.009 [-0.005, +0.022]  +0.002 [-0.022, +0.025]  +0.011 [-0.001, +0.022]
+regime rules, over price                    +0.002 [-0.006, +0.009]  -0.004 [-0.015, +0.007]  +0.003 [-0.003, +0.010]
+regime rules, over price and positioning    -0.005 [-0.016, +0.007]  -0.012 [-0.023, +0.001]  -0.006 [-0.014, +0.003]
+hidden regimes, over price and positioning  -0.002 [-0.009, +0.005]  +0.002 [-0.001, +0.006]  -0.001 [-0.005, +0.004]
+daily positioning, over price               +0.006 [-0.005, +0.018]  +0.007 [-0.014, +0.026]  +0.011 [-0.002, +0.020]
+weekly positioning, over price              -0.002 [-0.012, +0.006]  +0.011 [-0.004, +0.026]  +0.007 [-0.002, +0.015]
+twice-monthly positioning, over price       -0.000 [-0.007, +0.007]  +0.005 [-0.004, +0.013]  +0.005 [-0.001, +0.011]
+
+AUC gain, long squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.003 [-0.007, +0.014]  +0.011 [+0.003, +0.021]  +0.003 [-0.005, +0.012]
+regime rules, over price                    -0.008 [-0.015, +0.000]  -0.008 [-0.022, +0.010]  -0.006 [-0.014, +0.004]
+regime rules, over price and positioning    -0.013 [-0.026, -0.001]  -0.014 [-0.030, +0.001]  -0.013 [-0.023, -0.005]
+hidden regimes, over price and positioning  +0.003 [-0.006, +0.011]  -0.002 [-0.013, +0.009]  +0.004 [-0.003, +0.012]
+daily positioning, over price               -0.000 [-0.012, +0.010]  +0.003 [-0.005, +0.013]  -0.001 [-0.012, +0.008]
+weekly positioning, over price              -0.003 [-0.017, +0.010]  +0.002 [-0.007, +0.013]  -0.002 [-0.011, +0.007]
+twice-monthly positioning, over price       -0.007 [-0.019, +0.004]  -0.009 [-0.019, +0.002]  -0.008 [-0.016, -0.001]
+
+AUC gain from positioning, by market regime
+                                  up                 sideways                     down                     calm                 volatile
+positioning  -0.001 [-0.009, +0.006]  +0.007 [-0.010, +0.021]  +0.017 [+0.006, +0.029]  +0.007 [-0.004, +0.018]  +0.007 [-0.009, +0.025]
+
+
+=== strict squeeze ===
+AUC with price alone: mid-2022 to 2023 0.642, 2024 0.718, all 0.664
+
+AUC gain
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.012 [-0.002, +0.024]  +0.021 [+0.004, +0.041]  +0.020 [+0.008, +0.030]
+regime rules, over price                    +0.001 [-0.008, +0.009]  -0.008 [-0.026, +0.013]  +0.005 [-0.005, +0.014]
+regime rules, over price and positioning    -0.008 [-0.021, +0.005]  -0.019 [-0.035, -0.004]  -0.008 [-0.020, +0.002]
+hidden regimes, over price and positioning  +0.006 [-0.001, +0.014]  -0.003 [-0.015, +0.007]  +0.004 [-0.001, +0.012]
+daily positioning, over price               +0.007 [-0.004, +0.021]  +0.014 [-0.001, +0.032]  +0.015 [+0.003, +0.025]
+weekly positioning, over price              -0.004 [-0.012, +0.005]  +0.003 [-0.006, +0.013]  +0.006 [-0.003, +0.014]
+twice-monthly positioning, over price       -0.009 [-0.018, +0.001]  -0.007 [-0.023, +0.005]  -0.001 [-0.011, +0.008]
+
+Brier skill gain, % points
+                                                              all
+positioning, over price                     -3.79 [-11.11, +0.34]
+regime rules, over price                     -0.31 [-0.67, +0.04]
+regime rules, over price and positioning    -6.53 [-13.17, -1.73]
+hidden regimes, over price and positioning   -0.33 [-1.22, +0.19]
+daily positioning, over price               -3.83 [-12.84, +0.33]
+weekly positioning, over price              -6.67 [-19.37, +0.12]
+twice-monthly positioning, over price        -3.66 [-8.37, -0.35]
+
+AUC gain, short squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.020 [-0.003, +0.039]  +0.011 [-0.022, +0.050]  +0.027 [+0.006, +0.048]
+regime rules, over price                    +0.011 [-0.003, +0.024]  -0.004 [-0.028, +0.022]  +0.017 [+0.001, +0.035]
+regime rules, over price and positioning    -0.006 [-0.024, +0.011]  -0.012 [-0.035, +0.010]  -0.000 [-0.018, +0.014]
+hidden regimes, over price and positioning  -0.005 [-0.010, +0.002]  -0.005 [-0.017, +0.008]  -0.004 [-0.010, +0.001]
+daily positioning, over price               +0.012 [-0.009, +0.036]  +0.013 [-0.010, +0.043]  +0.024 [+0.005, +0.046]
+weekly positioning, over price              +0.003 [-0.010, +0.018]  +0.008 [-0.005, +0.019]  +0.019 [+0.003, +0.035]
+twice-monthly positioning, over price       +0.001 [-0.012, +0.016]  -0.005 [-0.027, +0.018]  +0.013 [-0.003, +0.028]
+
+AUC gain, long squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.004 [-0.009, +0.016]  +0.031 [+0.013, +0.047]  +0.012 [+0.002, +0.025]
+regime rules, over price                    -0.009 [-0.018, +0.001]  -0.012 [-0.033, +0.010]  -0.007 [-0.018, +0.003]
+regime rules, over price and positioning    -0.011 [-0.025, +0.006]  -0.026 [-0.045, -0.011]  -0.015 [-0.029, -0.000]
+hidden regimes, over price and positioning  +0.017 [+0.005, +0.033]  -0.001 [-0.023, +0.016]  +0.013 [+0.003, +0.025]
+daily positioning, over price               +0.002 [-0.013, +0.014]  +0.015 [+0.002, +0.032]  +0.005 [-0.005, +0.015]
+weekly positioning, over price              -0.010 [-0.025, +0.003]  -0.001 [-0.014, +0.011]  -0.007 [-0.018, +0.002]
+twice-monthly positioning, over price       -0.019 [-0.034, -0.005]  -0.009 [-0.023, +0.003]  -0.015 [-0.025, -0.005]
+
+AUC gain from positioning, by market regime
+                                  up                 sideways                     down                     calm                 volatile
+positioning  +0.016 [-0.003, +0.029]  +0.010 [-0.010, +0.032]  +0.036 [+0.020, +0.053]  +0.017 [+0.003, +0.031]  +0.021 [-0.001, +0.045]
+
+
+=== any large move ===
+AUC with price alone: mid-2022 to 2023 0.671, 2024 0.69, all 0.677
+
+AUC gain
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     -0.002 [-0.006, +0.002]  -0.008 [-0.016, -0.000]  -0.004 [-0.007, -0.001]
+regime rules, over price                    -0.004 [-0.007, -0.001]  -0.001 [-0.007, +0.004]  -0.003 [-0.006, +0.000]
+regime rules, over price and positioning    -0.008 [-0.014, -0.003]  -0.003 [-0.012, +0.005]  -0.007 [-0.012, -0.002]
+hidden regimes, over price and positioning  -0.002 [-0.004, +0.002]  -0.001 [-0.003, +0.003]  -0.001 [-0.004, +0.001]
+daily positioning, over price               -0.001 [-0.005, +0.002]  -0.010 [-0.018, -0.000]  -0.004 [-0.007, -0.000]
+weekly positioning, over price              -0.002 [-0.006, +0.002]  -0.005 [-0.013, +0.003]  -0.003 [-0.006, +0.001]
+twice-monthly positioning, over price       -0.002 [-0.006, +0.001]  -0.003 [-0.008, +0.001]  -0.002 [-0.005, +0.000]
+
+Brier skill gain, % points
+                                                             all
+positioning, over price                     -0.49 [-0.89, -0.13]
+regime rules, over price                    -0.20 [-0.44, +0.07]
+regime rules, over price and positioning    -1.12 [-2.02, -0.50]
+hidden regimes, over price and positioning  -0.15 [-0.32, +0.01]
+daily positioning, over price               -0.26 [-0.48, -0.02]
+weekly positioning, over price              -0.30 [-0.59, -0.04]
+twice-monthly positioning, over price       -0.17 [-0.41, +0.03]
+
+AUC gain, short squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     +0.001 [-0.005, +0.006]  -0.020 [-0.032, -0.008]  -0.007 [-0.013, -0.002]
+regime rules, over price                    +0.002 [-0.002, +0.006]  -0.004 [-0.014, +0.005]  -0.000 [-0.004, +0.004]
+regime rules, over price and positioning    -0.006 [-0.013, +0.001]  +0.000 [-0.017, +0.014]  -0.004 [-0.010, +0.002]
+hidden regimes, over price and positioning  -0.001 [-0.005, +0.004]  -0.002 [-0.006, +0.002]  -0.002 [-0.005, +0.002]
+daily positioning, over price               -0.001 [-0.007, +0.005]  -0.024 [-0.038, -0.011]  -0.009 [-0.016, -0.004]
+weekly positioning, over price              +0.001 [-0.005, +0.007]  -0.017 [-0.031, -0.006]  -0.006 [-0.011, +0.000]
+twice-monthly positioning, over price       -0.004 [-0.009, +0.001]  -0.008 [-0.014, -0.001]  -0.006 [-0.010, -0.001]
+
+AUC gain, long squeezes only
+                                                   mid-2022 to 2023                     2024                      all
+positioning, over price                     -0.005 [-0.012, +0.002]  +0.004 [-0.002, +0.012]  -0.001 [-0.006, +0.004]
+regime rules, over price                    -0.009 [-0.014, -0.004]  +0.002 [-0.005, +0.008]  -0.006 [-0.011, -0.000]
+regime rules, over price and positioning    -0.011 [-0.021, -0.003]  -0.006 [-0.012, +0.004]  -0.010 [-0.018, -0.002]
+hidden regimes, over price and positioning  -0.002 [-0.006, +0.003]  +0.001 [-0.003, +0.006]  -0.001 [-0.004, +0.002]
+daily positioning, over price               -0.002 [-0.008, +0.003]  +0.005 [-0.002, +0.013]  +0.001 [-0.004, +0.005]
+weekly positioning, over price              -0.005 [-0.011, +0.001]  +0.008 [-0.001, +0.016]  +0.001 [-0.005, +0.006]
+twice-monthly positioning, over price       -0.001 [-0.006, +0.005]  +0.002 [-0.004, +0.008]  +0.001 [-0.004, +0.005]
+
+AUC gain from positioning, by market regime
+                                  up                 sideways                     down                     calm                 volatile
+positioning  -0.002 [-0.008, +0.003]  -0.009 [-0.016, -0.003]  -0.003 [-0.011, +0.005]  -0.002 [-0.005, +0.003]  -0.010 [-0.020, -0.001]

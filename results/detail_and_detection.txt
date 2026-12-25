@@ -1,0 +1,7 @@
+1744 large moves. Of the fifth with the most closing, how many were very forced?
+  1 hour     30% [26, 34]
+  4 hours    28% [22, 33]
+  1 day      24% [20, 29]
+  1 week     24% [18, 32]
+  half month 23% [18, 30]
+  any move   25%

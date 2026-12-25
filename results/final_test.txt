@@ -1,0 +1,54 @@
+Scored 2025-01-01 00:00:00 to 2026-11-30 23:00:00
+
+AUC gain, blended models
+                                                 strict squeeze                  squeeze           any large move
+Q1 positioning, over price              +0.015 [-0.002, +0.035]  +0.005 [-0.003, +0.014]  -0.002 [-0.005, +0.001]
+Q2 regimes, over price and positioning  -0.004 [-0.017, +0.010]  +0.001 [-0.005, +0.007]  -0.002 [-0.006, +0.001]
+
+Q1 in detail, strict rule
+                                               2025                     2026                    short                     long                      BTC                      ETH                      SOL
+Q1 positioning, over price  +0.037 [+0.012, +0.060]  +0.006 [-0.016, +0.031]  +0.006 [-0.023, +0.036]  +0.025 [+0.003, +0.046]  -0.015 [-0.037, +0.008]  +0.027 [-0.003, +0.058]  +0.024 [-0.010, +0.058]
+
+Q3 gain from positioning by market trend, strict rule
+                                            falling       rising or sideways
+Q1 positioning, over price  +0.022 [-0.012, +0.064]  +0.011 [-0.007, +0.030]
+
+Q4 Brier skill over the historical average, %, recalibrated
+                                 strict squeeze               squeeze        any large move
+price                      +0.46 [+0.08, +0.81]  +1.80 [+1.12, +2.66]  +5.02 [+3.98, +6.08]
+price+positioning          +0.67 [+0.26, +1.13]  +1.87 [+1.22, +2.61]  +4.90 [+3.93, +5.98]
+price+positioning+regimes  +0.67 [+0.25, +1.10]  +1.87 [+1.20, +2.69]  +4.87 [+3.86, +5.87]
+
+Each forecast of the chosen model, recalibrated
+          rule  type  hours  events  happened %  forecast %   auc  top 5% lift
+strict squeeze short      1      54       0.111       0.128 0.653        3.704
+strict squeeze short      4      53       0.438       0.480 0.644        3.645
+strict squeeze short     24      52       2.601       2.513 0.558        1.765
+strict squeeze  long      1     131       0.282       0.286 0.696        3.789
+strict squeeze  long      4     130       1.118       1.133 0.666        2.983
+strict squeeze  long     24     124       6.581       7.305 0.606        2.783
+       squeeze short      1     133       0.285       0.322 0.767        6.767
+       squeeze short      4     132       1.135       1.236 0.730        5.322
+       squeeze short     24     126       6.738       7.011 0.644        3.519
+       squeeze  long      1     250       0.577       0.559 0.747        4.224
+       squeeze  long      4     245       2.286       2.112 0.698        3.117
+       squeeze  long     24     219      12.924      12.158 0.617        2.279
+any large move short      1     526       1.732       1.830 0.783        5.140
+any large move short      4     499       6.741       6.932 0.739        4.137
+any large move short     24     333      33.725      32.916 0.678        2.319
+any large move  long      1     518       1.819       1.692 0.746        4.531
+any large move  long      4     479       6.911       6.313 0.709        3.271
+any large move  long     24     325      33.947      31.769 0.624        1.673
+
+Q5 Trading rules, profit per unit of stake
+                                                                yearly %     low   high  sharpe  sharpe low  sharpe high  worst fall %
+always hold                                                       -19.65  -97.12  54.54   -0.35       -1.79         1.00         95.14
+always hold (no costs)                                            -19.65  -97.12  54.54   -0.35       -1.79         1.00         95.14
+follow the alarms                                                   3.85  -10.99  20.26    0.33       -1.01         1.59         23.36
+follow the alarms (no costs)                                       16.52    0.82  33.83    1.36        0.09         2.45         13.72
+hold, step aside on long-squeeze alarms                           -20.57  -87.32  48.34   -0.41       -1.83         0.95         88.69
+hold, step aside on long-squeeze alarms (no costs)                 -8.60  -74.53  61.14   -0.17       -1.59         1.18         72.54
+follow the alarms, price only                                      -9.02  -26.73   9.83   -0.67       -2.30         0.66         30.77
+follow the alarms, price only (no costs)                            6.55  -11.81  26.04    0.48       -1.00         1.71         15.14
+hold, step aside on long-squeeze alarms, price only               -32.18 -103.11  31.87   -0.66       -2.12         0.67         94.35
+hold, step aside on long-squeeze alarms, price only (no costs)    -17.63  -87.01  45.65   -0.36       -1.84         0.98         78.03

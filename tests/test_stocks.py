@@ -87,3 +87,10 @@ def test_refresh_replaces_a_saved_file(tmp_path):
     assert saved.read_text() == "old"
     stocks.fetch(source.as_uri(), saved, refresh=True)
     assert saved.read_text() == "new"
+
+
+def test_missing_sec_files_give_an_empty_table(tmp_path, monkeypatch):
+    monkeypatch.setattr(stocks, "RAW", tmp_path)
+    records = stocks.read_sec_prices(DAYS)
+    assert records.empty
+    assert list(records.columns) == ["date", "symbol", "close"]

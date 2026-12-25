@@ -8,8 +8,9 @@ import numpy as np
 import pandas as pd
 
 from squeeze import stock_model
-from squeeze.detected import stock_moves
+from squeeze.detected import fund_moves, stock_moves
 from squeeze.stock_model import adjust_interest, later_splits, load, wide
+from squeeze.stocks import INDEX_FUNDS
 
 START = pd.Timestamp("2024-01-01")
 FEATURES = ["short_change_1", "short_share_5d"]
@@ -62,6 +63,19 @@ def large_rises(rows: pd.DataFrame, prices: pd.DataFrame, reports: pd.DataFrame)
     return stock_moves(rows, close, adjust_interest(reports, factor), START)
 
 
+def fund_rises(prices: pd.DataFrame) -> list[dict]:
+    kept = prices[prices["symbol"].isin(INDEX_FUNDS)]
+    counts = load("fund_interest")  # neither fund has split since the data starts
+    counts = counts.assign(adjusted_interest=counts["short_interest"])
+    return fund_moves(wide(kept, "close"), counts, START)
+
+
+def index_members(symbols: set[str]) -> dict[str, list[str]]:
+    """Members on 25 December 2026. The README says where the list comes from."""
+    members = pd.read_csv("squeeze/index_members.csv").set_index("symbol")
+    return {i: sorted(symbols & set(members.index[members[i] == 1])) for i in members}
+
+
 def main() -> None:
     prices = load("prices")
     spy = prices[prices["symbol"] == "SPY"].set_index("date")["close"].sort_index()
@@ -107,7 +121,8 @@ def main() -> None:
         "days": [f"{d:%Y-%m-%d}" for d in spy.index[spy.index >= START]],
         "reliability": json.loads(Path("results/reliability.json").read_text())["stocks"],
         "trading": TRADING,
-        "moves": large_rises(rows, prices, reports),
+        "moves": large_rises(rows, prices, reports) + fund_rises(prices),
+        "indexes": index_members(set(companies)),
         "companies": companies,
     }
     text = json.dumps(payload, separators=(",", ":"), allow_nan=False)

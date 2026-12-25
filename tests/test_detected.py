@@ -71,3 +71,20 @@ def test_a_new_rise_is_shown_before_it_can_be_classed():
     (move,) = stock_case(None, last_day=33)
     assert (move["class"], move["positions"], move["known"]) == ("waiting", None, None)
     assert stock_case(None, last_day=28) == []  # the price has not risen yet
+
+
+def test_a_fund_needs_a_rise_that_is_large_for_that_fund():
+    calm = 100 * np.exp(np.cumsum(np.tile([0.002, -0.002], 40)))
+    jump = calm * np.where(np.arange(80) < 70, 1, 1.05)
+    close = pd.DataFrame({"SPY": jump, "QQQ": calm}, index=DAYS)
+    reports = pd.DataFrame(
+        {
+            "symbol": "SPY",
+            "settled": DAYS[[60, 78]],
+            "known": DAYS[[60, 78]] + pd.Timedelta(days=10),
+            "adjusted_interest": [100.0, 80.0],
+        }
+    )
+    (move,) = detected.fund_moves(close, reports, DAYS[0])
+    assert (move["symbol"], move["class"], move["fund"]) == ("SPY", "squeeze", True)
+    assert move["size"] > 2

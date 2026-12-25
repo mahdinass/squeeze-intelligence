@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Squeeze monitor</title>
-<meta name="claude:search" content="A squeeze detector and classifier for heavily shorted US stocks and for Bitcoin, Ether and Solana. Every large move is sorted into squeeze, partial or ordinary, with the evidence shown. Filter by month, open a move to see price beside positions closing, check a watchlist of what is most at risk now, and read the track record. Yellow title band on white, with one large chart. Also: short squeeze scanner, risk gauge, liquidation monitor.">
+<meta name="claude:search" content="A squeeze detector and classifier for heavily shorted US stocks, S&amp;P 500 and Nasdaq-100 companies, the two indexes, Bitcoin, Ether and Solana. Every large move is sorted into squeeze, partial or ordinary, with the evidence shown. Filter by month, open a move to see price beside positions closing, check a watchlist of what is most at risk now, and read the track record. Yellow title band on white, with one large chart. Also: short squeeze scanner, risk gauge, liquidation monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
 /* Yellow marks a detected squeeze, like a highlighter. */
@@ -159,6 +159,7 @@ header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:1
   <div class="years" id="qYears" aria-hidden="true"></div>
   <p class="small soft" style="margin-top:6px"><span class="key"><i class="swatch" style="background:var(--ink)"></i>Squeezes</span><span class="key"><i class="swatch" style="background:var(--other)"></i>Other large moves</span>Select a month to filter.</p>
   <div class="filters">
+    <select id="qScope" aria-label="Which stocks"><option value="">All companies</option><option value="sp500">S&amp;P 500 companies</option><option value="nasdaq100">Nasdaq-100 companies</option><option value="funds">The indexes themselves</option></select>
     <div class="seg" id="qClass" role="group" aria-label="Class"></div>
     <select id="qKind" aria-label="Direction"><option value="">Up and down</option><option value="short">Up only</option><option value="long">Down only</option></select>
     <select id="qCoin" aria-label="Coin"><option value="">All coins</option><option value="BTC">Bitcoin</option><option value="ETH">Ether</option><option value="SOL">Solana</option></select>
@@ -185,6 +186,7 @@ header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:1
       <button type="button" class="btn" id="wPrev">Previous week</button>
       <select id="wWeek" aria-label="Week"></select>
       <button type="button" class="btn" id="wNext">Next week</button>
+      <select id="wScope" aria-label="Which stocks"><option value="">All companies</option><option value="sp500">S&amp;P 500 companies</option><option value="nasdaq100">Nasdaq-100 companies</option></select>
       <input class="find" type="search" id="wFind" placeholder="Company or ticker" aria-label="Find a company on the watchlist">
     </div>
     <div class="split">
@@ -275,14 +277,17 @@ const press=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed'
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 
 for(const c of Object.values(K.companies))for(const k of'pcdhv'){const v=c[k].split(',');c[k]=W.map((_,i)=>v[i]?+v[i]:null)}
-const stockMoves=K.moves.map((s,i)=>({...s,id:'s'+i,m:'stocks',name:K.companies[s.symbol]?.n||s.symbol}));
+const stockMoves=K.moves.map((s,i)=>({...s,id:'s'+i,m:'stocks',name:{SPY:'S&P 500 fund',QQQ:'Nasdaq-100 fund'}[s.symbol]||K.companies[s.symbol]?.n||s.symbol}));
+const members={sp500:new Set(K.indexes.sp500),nasdaq100:new Set(K.indexes.nasdaq100)},indexName={sp500:'S&P 500',nasdaq100:'Nasdaq-100'};
+const companyMoves=stockMoves.filter(s=>!s.fund),fundMoves=stockMoves.filter(s=>s.fund);
+const asOf='Index members are those of 25 December 2026, also for earlier years.';
 const cryptoMoves=Object.entries(D.coins).flatMap(([coin,c])=>c.moves.map((s,i)=>({...s,id:coin+i,m:'crypto',symbol:coin,name:names[coin]})));
 const labels={stocks:{squeeze:'Short squeeze',possible:'Some covering',ordinary:'No covering',waiting:'No count yet'},crypto:{squeeze:'Squeeze',possible:'Partial match',ordinary:'Ordinary move',waiting:'Missing data'}};
 const label=s=>s.m==='crypto'&&s.class==='squeeze'?(s.kind==='short'?'Short squeeze':'Long squeeze'):labels[s.m][s.class];
 const T0=Date.parse(D.start),STEP=D.stepHours*36e5,N=D.coins.BTC.price.length,at=i=>T0+i*STEP;
 const events={rise:'Large rise',fall:'Large fall',shortSqueeze:'Short squeeze',longSqueeze:'Long squeeze'};
 
-const S={market:store.get('market')==='crypto'?'crypto':'stocks',view:'detector',
+const S={scope:'',market:store.get('market')==='crypto'?'crypto':'stocks',view:'detector',
  q:{class:'squeeze',kind:'',coin:'',month:'',find:'',sort:'t',rows:12,sel:{}},w:{i:lastW,sym:null,find:'',rows:12},c:{coin:'BTC',event:'longSqueeze',i:N-1,span:540}};
 
 /* One chart for every view: stacked panels on a shared time axis, with a crosshair. */
@@ -330,9 +335,9 @@ for(const id of['qChart','wChart','cChart']){
 }
 
 /* Detector */
-const pool=()=>S.market==='stocks'?stockMoves:cryptoMoves;
+const pool=()=>S.market!=='stocks'?cryptoMoves:S.scope==='funds'?fundMoves:S.scope?companyMoves.filter(s=>members[S.scope].has(s.symbol)):companyMoves;
 const scoped=()=>pool().filter(s=>(!S.q.kind||S.market==='stocks'||s.kind===S.q.kind)&&(!S.q.coin||S.market==='stocks'||s.symbol===S.q.coin)&&(!S.q.find||S.market==='crypto'||(ticker(s.symbol)+' '+s.name).toLowerCase().includes(S.q.find)));
-const shareSqueezed=Math.round(100*stockMoves.filter(s=>s.class==='squeeze').length/stockMoves.filter(s=>s.class!=='waiting').length);
+const shareSqueezed=Math.round(100*companyMoves.filter(s=>s.class==='squeeze').length/companyMoves.filter(s=>s.class!=='waiting').length);
 const monthName=m=>date(m+'-15',{month:'long',year:'numeric'});
 const drawMonths=list=>{
   const first=S.market==='stocks'?W[0]:D.start,end=S.market==='stocks'?W[lastW]:new Date(at(N-1)).toISOString(),months=[],tally={};
@@ -346,14 +351,15 @@ const drawMonths=list=>{
 const drawDetector=()=>{
   const st=S.market==='stocks',q=S.q,all=pool(),base=scoped(),inMonth=base.filter(s=>!q.month||s.t.startsWith(q.month));
   const found=all.filter(s=>s.class==='squeeze').length,known=all.filter(s=>s.class!=='waiting').length;
-  $('qTitle').textContent=st?`${found} of ${known.toLocaleString('en-US')} large rises were short squeezes`:`${found} of ${known.toLocaleString('en-US')} large crypto moves were squeezes`;
-  $('qRule').textContent=st?`We watch heavily shorted US stocks for rises of at least 25% within ten trading days, then check whether short sellers were buying back. If shares sold short fell by at least 15%, it is a squeeze. Data since ${W[0].slice(0,4)}.`:`We watch Bitcoin, Ether and Solana for unusually large hourly moves, then check whether positions were forced to close. In a short squeeze the price jumps. In a long squeeze it drops, because buyers on borrowed money are forced to sell. Data since ${D.start.slice(0,4)}.`;
-  $('qKind').hidden=$('qCoin').hidden=st;$('qFind').hidden=!st;
+  const funds=st&&S.scope==='funds',idx=st&&indexName[S.scope];
+  $('qTitle').textContent=funds?`${found||'None'} of the ${known} large index rises ${found>1?'were short squeezes':'was a short squeeze'}`:idx?`${found} of ${known} large rises in ${idx} companies were short squeezes`:st?`${found} of ${known.toLocaleString('en-US')} large rises were short squeezes`:`${found} of ${known.toLocaleString('en-US')} large crypto moves were squeezes`;
+  $('qRule').textContent=funds?`We watch the funds that track the S&P 500 (SPY) and the Nasdaq-100 (QQQ). An index almost never rises 25%, so here a large rise is over twice its normal ten-day move. Many investors short these funds as insurance, so this is weaker evidence of a squeeze than for a company.`:st?`We watch heavily shorted US stocks for rises of at least 25% within ten trading days, then check whether short sellers were buying back. If shares sold short fell by at least 15%, it is a squeeze. Data since ${W[0].slice(0,4)}.${idx?' '+asOf:''}`:`We watch Bitcoin, Ether and Solana for unusually large hourly moves, then check whether positions were forced to close. In a short squeeze the price jumps. In a long squeeze it drops, because buyers on borrowed money are forced to sell. Data since ${D.start.slice(0,4)}.`;
+  $('qKind').hidden=$('qCoin').hidden=st;$('qFind').hidden=!st||funds;$('qScope').hidden=!st;$('qScope').value=S.scope;
   $('qClass').innerHTML=Object.entries(labels[S.market]).filter(([k])=>k===q.class||all.some(s=>s.class===k)).map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===q.class}">${l} <span class="count">${inMonth.filter(s=>s.class===k).length.toLocaleString('en-US')}</span></button>`).join('');
   drawMonths(base);
   const num=v=>v??1e9,list=inMonth.filter(s=>s.class===q.class).sort((a,b)=>q.sort==='t'?(a.t<b.t?1:a.t>b.t?-1:0):q.sort==='move'?Math.abs(b.move)-Math.abs(a.move):num(a.positions)-num(b.positions));
   $('qClear').hidden=!q.month;$('qClear').textContent=q.month?`Only ${monthName(q.month)}. Show all`:'';
-  $('qTable').tHead.innerHTML=`<tr><th>${st?'Company':'Coin'}</th><th>Price</th><th>${st?'Shares short':'Open positions'}</th></tr>`;
+  $('qTable').tHead.innerHTML=`<tr><th>${funds?'Fund':st?'Company':'Coin'}</th><th>Price</th><th>${st?'Shares short':'Open positions'}</th></tr>`;
   const sel=list.find(s=>s.id===q.sel[S.market])||list[0];if(sel)q.sel[S.market]=sel.id;
   $('qTable').tBodies[0].innerHTML=list.slice(0,q.rows).map(s=>`<tr data-id="${s.id}" aria-selected="${s===sel}"><td><button type="button"><b>${st?'':tri(s.kind)}${esc(st?ticker(s.symbol):s.name)}</b><span class="soft">${st?esc(s.name)+', '+date(s.t):clock(s.t)}</span></button></td><td><b>${sign(s.move)}</b></td><td>${sign(s.positions)}</td></tr>`).join('');
   $('qTable').className='pick '+q.class;
@@ -372,10 +378,10 @@ const drawMove=s=>{
   if(st){
     const day=k=>K.days[s.first+k],n=s.price.length,open=Array(n).fill(null),over=s.at+10<n;s.counted.forEach((j,k)=>{if(j<n)open[j]=s.open[k]});
     const span=`${s.peak} trading day${s.peak===1?'':'s'}`,rose=`Rose ${fix(s.move)}% within ${span} of ${date(s.t)}`;
-    $('qSay').textContent=s.class==='waiting'?`${rose}. We can’t tell yet whether short sellers were buying back, because no short interest count from after the rise is available. Of the rises we could class, ${shareSqueezed}% were squeezes.`:`${rose}, while shares sold short ${s.positions<0?`fell ${fix(s.positions)}%`:s.positions>0?`rose ${fix(s.positions)}%`:'stayed the same'}.`+(s.class==='possible'?' Some short sellers bought back, but too few to call it a squeeze.':s.class==='ordinary'?' Short sellers were not leaving, so it does not look like a squeeze.':'');
-    $('qChecks').innerHTML=check('Price rose 25% or more',s.move,25,sign(s.move))+check('15% of shorts bought back',s.positions==null?null:-s.positions,15,s.positions==null?'Not known':sign(s.positions));
+    $('qSay').textContent=s.class==='waiting'?`${rose}. We can’t tell yet whether short sellers were buying back, because no short interest count from after the rise is available.${s.fund?'':` Of the rises we could class, ${shareSqueezed}% were squeezes.`}`:`${rose}, while shares sold short ${s.positions<0?`fell ${fix(s.positions)}%`:s.positions>0?`rose ${fix(s.positions)}%`:'stayed the same'}.`+(s.class==='possible'?' Some short sellers bought back, but too few to call it a squeeze.':s.class==='ordinary'?' Short sellers were not leaving, so it does not look like a squeeze.':'');
+    $('qChecks').innerHTML=(s.fund?check('Large rise for the index',s.size,2,s.size.toFixed(1)+'× normal','over'):check('Price rose 25% or more',s.move,25,sign(s.move)))+check('15% of shorts bought back',s.positions==null?null:-s.positions,15,s.positions==null?'Not known':sign(s.positions));
     $('qAfter').textContent=(s.after==null?'':`In the 20 trading days after that, the price ${s.after<0?'fell':'rose'} ${fix(s.after)}%.`)+(s.known?` The deciding count was published around ${date(s.known)}.`:'');
-    $('qNote').textContent='The marked area is the ten-day window. Dots are the twice-monthly counts of shares sold short. Adjusted for splits.';
+    $('qNote').textContent='The marked area is the ten-day window. The upright line on each bar is what the rule needs. Dots are the twice-monthly counts of shares sold short. Adjusted for splits.';
     o={n,bands:[[s.at,Math.min(n-1,s.at+10)]],axis:i=>date(day(i),{day:'numeric',month:'short'}),when:i=>date(day(i)),panels:[{label:'Closing price',v:s.price,fmt:money,unit:'close',size:3},{label:'Shares sold short',v:open,fmt:big,unit:'shares short',size:2,dots:true}]};
   }else{
     const t=Date.parse(s.t),h=i=>t+(i-12)*36e5,times=v=>v==null?'Not known':v.toFixed(1)+'× normal';
@@ -396,6 +402,8 @@ $('qClass').onclick=e=>{const b=e.target.closest('button');if(b){S.q.class=b.dat
 for(const[id,k]of[['qKind','kind'],['qCoin','coin']])$(id).onchange=e=>{S.q[k]=e.target.value;S.q.rows=12;drawDetector()};
 $('qSort').onchange=e=>{S.q.sort=e.target.value;drawDetector()};
 $('qFind').oninput=e=>{S.q.find=e.target.value.trim().toLowerCase();S.q.rows=12;const hits=scoped().filter(s=>!S.q.month||s.t.startsWith(S.q.month));if(hits.length&&!hits.some(s=>s.class===S.q.class))S.q.class=hits.at(-1).class;drawDetector()};
+const setScope=v=>{S.scope=v;S.q.month='';S.q.find='';$('qFind').value='';S.q.rows=S.w.rows=12;S.w.sym=null;S.q.class='squeeze';if(!pool().some(s=>s.class==='squeeze'))S.q.class=pool().at(-1)?.class||'squeeze'};
+$('qScope').onchange=e=>{setScope(e.target.value);drawDetector()};
 $('qMore').onclick=()=>{S.q.rows+=24;drawDetector()};
 $('qTable').tBodies[0].onclick=e=>{const r=e.target.closest('tr');if(!r)return;S.q.sel[S.market]=r.dataset.id;drawDetector();$('qTable').querySelector(`[data-id="${r.dataset.id}"] button`).focus({preventScroll:true});bringUp('qDetail')};
 
@@ -404,11 +412,11 @@ const words=['rising and calm','rising and volatile','falling and calm','falling
 $('wWeek').innerHTML=W.map((w,i)=>`<option value="${i}">Week to ${date(w)}</option>`).reverse().join('');
 const toWeek=i=>{S.w.i=Math.max(0,Math.min(lastW,i));drawWatch()};
 const drawWatch=()=>{
-  const{i,find}=S.w,C=K.companies,ranked=Object.keys(C).filter(s=>C[s].c[i]!=null).sort((a,b)=>C[b].c[i]-C[a].c[i]);
+  const{i,find}=S.w,C=K.companies,scope=members[S.scope]?S.scope:'',ranked=Object.keys(C).filter(s=>C[s].c[i]!=null&&(!scope||members[scope].has(s))).sort((a,b)=>C[b].c[i]-C[a].c[i]);
   const high=ranked.filter(s=>C[s].c[i]>=K.typical*5).length,list=find?ranked.filter(s=>(ticker(s)+' '+C[s].n).toLowerCase().includes(find)):ranked;
   if(!S.w.sym||find&&list.length&&!list.includes(S.w.sym))S.w.sym=list[0];
-  $('wTitle').textContent=`${high} of ${ranked.length.toLocaleString('en-US')} heavily shorted companies are at high risk of a jump`;
-  $('wSub').textContent=`A jump is a rise of 25% within two weeks. High risk means at least ${pct(K.typical*5)}, five times the usual chance. The stock market is ${words[K.market.regime[i]]}.`;
+  $('wTitle').textContent=`${high} of ${ranked.length.toLocaleString('en-US')} heavily shorted ${scope?indexName[scope]+' ':''}companies ${high===1?'is':'are'} at high risk of a jump`;
+  $('wSub').textContent=`A jump is a rise of 25% within two weeks. High risk means at least ${pct(K.typical*5)}, five times the usual chance. The stock market is ${words[K.market.regime[i]]}.${scope?' '+asOf:''}`;$('wScope').value=scope;
   $('wWeek').value=i;$('wPrev').disabled=!i;$('wNext').disabled=i===lastW;
   $('wTable').tBodies[0].innerHTML=list.slice(0,S.w.rows).map(s=>`<tr data-id="${esc(s)}" aria-selected="${s===S.w.sym}"><td><button type="button"><b>${esc(ticker(s))}</b><span class="soft">${esc(C[s].n)}</span></button></td><td><b>${pct(C[s].c[i])}</b></td><td>${C[s].d[i]==null?'–':(C[s].d[i]/10).toFixed(1)}</td><td class="wide">${money(C[s].p[i])}</td></tr>`).join('');
   $('wTable').hidden=!list.length;$('wEmpty').hidden=!!list.length;$('wMore').hidden=list.length<=S.w.rows;$('wMore').textContent=`Show more of ${list.length.toLocaleString('en-US')}`;
@@ -420,7 +428,7 @@ const drawWatch=()=>{
   plot('wChart',{n:W.length,at:i,go:toWeek,bands:mine.map(q=>[week(q.t),week(K.days[Math.min(K.days.length-1,q.first+q.at+10)])]),axis:k=>date(W[k],{month:'short',year:'numeric'}),when:k=>'Week to '+date(W[k]),panels:[{label:'Weekly price',v:c.p,fmt:money,unit:'price',size:3},{label:'Chance of a jump within two weeks',v:c.c,fmt:pct,unit:'chance',size:2,zero:true,min:K.typical*2,ref:K.typical}]});
 };
 $('wWeek').onchange=e=>toWeek(+e.target.value);$('wPrev').onclick=()=>toWeek(S.w.i-1);$('wNext').onclick=()=>toWeek(S.w.i+1);
-$('wFind').oninput=e=>{S.w.find=e.target.value.trim().toLowerCase();S.w.rows=12;drawWatch()};$('wMore').onclick=()=>{S.w.rows+=24;drawWatch()};
+$('wFind').oninput=e=>{S.w.find=e.target.value.trim().toLowerCase();S.w.rows=12;drawWatch()};$('wScope').onchange=e=>{setScope(e.target.value);S.w.find='';$('wFind').value='';drawWatch()};$('wMore').onclick=()=>{S.w.rows+=24;drawWatch()};
 $('wTable').tBodies[0].onclick=e=>{const r=e.target.closest('tr');if(!r)return;S.w.sym=r.dataset.id;drawWatch();[...$('wTable').tBodies[0].rows].find(x=>x.dataset.id===S.w.sym).querySelector('button').focus({preventScroll:true});bringUp('wDetail')};
 
 /* Watchlist, crypto */
@@ -461,7 +469,7 @@ const drawRecord=()=>{
 };
 $('tEvent').onchange=drawRecord;
 $('tForced').innerHTML=[['Squeeze',38,32,45],['Partial match',21,14,27],['Ordinary move',24,21,27]].map(([l,v,a,b],k)=>bar(l,`<i class="${k?'grey':'hl'}" style="width:${v*2}%"></i><i class="r" style="left:${a*2}%;width:${(b-a)*2}%"></i><u style="left:50%"></u>`,v+'%')).join('');
-const classed=stockMoves.filter(s=>s.class!=='waiting');
+const classed=companyMoves.filter(s=>s.class!=='waiting');
 $('tClasses').innerHTML=[['squeeze','Squeeze, down 15% or more'],['possible','Down less than 15%'],['ordinary','Flat or up']].map(([k,l])=>{const v=100*classed.filter(s=>s.class===k).length/classed.length;return bar(l,`<i class="${k==='squeeze'?'hl':'grey'}" style="width:${v}%"></i>`,v.toFixed(0)+'%')}).join('');
 
 const draws={detector:drawDetector,watchlist:()=>S.market==='stocks'?drawWatch():drawCoins(),'track-record':drawRecord};

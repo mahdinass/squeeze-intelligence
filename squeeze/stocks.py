@@ -24,6 +24,7 @@ import pandas as pd
 
 from squeeze.data import DATA_DIR
 
+INDEX_FUNDS = ("SPY", "QQQ")  # the S&P 500 and the Nasdaq-100
 FINRA = "https://cdn.finra.org/equity"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart"
 SEC = "https://www.sec.gov/files/data/fails-deliver-data"

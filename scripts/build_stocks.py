@@ -25,12 +25,13 @@ def main() -> None:
     shorted = stocks.heavily_shorted(reports)
     symbols = sorted(set(reports.loc[shorted, "symbol"]))
     if "--offline" not in sys.argv:
-        stocks.download_yahoo([*symbols, "SPY", "QQQ"], refresh="--refresh" in sys.argv)
+        stocks.download_yahoo([*symbols, *stocks.INDEX_FUNDS], refresh="--refresh" in sys.argv)
     print(f"{len(symbols):,} companies were heavily shorted at least once")
 
+    funds = reports[reports["symbol"].isin(stocks.INDEX_FUNDS)]
     reports = reports[reports["symbol"].isin(symbols)].assign(heavily_shorted=shorted)
     volume = stocks.read_short_volume(set(symbols))
-    bars = [b for s in [*symbols, "SPY", "QQQ"] if (b := stocks.read_yahoo(s)) is not None]
+    bars = [b for s in [*symbols, *stocks.INDEX_FUNDS] if (b := stocks.read_yahoo(s)) is not None]
     yahoo = pd.concat(bars, ignore_index=True)
     # A ticker can pass from one company to another, and Yahoo only knows the current holder.
     # Mark the earlier holder's rows with "~" so that the two are never mixed.
@@ -54,6 +55,7 @@ def main() -> None:
     folder = DATA_DIR / "stocks"
     folder.mkdir(parents=True, exist_ok=True)
     reports.to_parquet(folder / "short_interest.parquet")
+    funds.to_parquet(folder / "fund_interest.parquet")
     volume.to_parquet(folder / "short_volume.parquet")
     prices.to_parquet(folder / "prices.parquet", index=False)
     if len(sec):

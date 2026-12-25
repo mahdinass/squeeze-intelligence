@@ -11,7 +11,11 @@ price alone it looks like any other jump. This project checks what positions did
 | Market | What counts as a large move | It is a squeeze when | Otherwise |
 |---|---|---|---|
 | US stocks | A heavily shorted company rises 25% within ten trading days | Shares sold short fall by at least 15% | Some covering, no covering, or no count yet |
+| S&P 500 and Nasdaq-100 | Their funds, SPY and QQQ, rise over twice the normal ten-day move | Shares sold short fall by at least 15% | As for US stocks |
 | Crypto | An hourly move over twice the normal size | Positions close unusually fast **and** orders are one-sided | Partial match or ordinary move |
+
+Companies can also be filtered to S&P 500 or Nasdaq-100 members. Investors often short index funds as
+insurance, so a squeeze is weaker evidence there than for a company.
 
 The dashboard has three views:
 
@@ -93,7 +97,13 @@ The SEC refuses downloads that give no contact address, so set `SEC_CONTACT` to 
 Without it, prices for most delisted companies are left out.
 
 The data comes from [Binance's public archive](https://github.com/binance/binance-public-data/), FINRA,
-the SEC and Yahoo, and is stored in `data/`, which is not committed.
+the SEC and Yahoo, and is stored in `data/`, which is not committed. Crypto prices and positions come daily,
+a day or two late. Funding is published monthly, so until then it is estimated from minute data.
+
+`squeeze/index_members.csv` holds the index members of 25 December 2026. The S&P 500 list is from
+[datasets/s-and-p-500-companies](https://github.com/datasets/s-and-p-500-companies). The Nasdaq-100 list is from
+[yfiua/index-constituents](https://github.com/yfiua/index-constituents), with Nasdaq's changes of 21 December
+added by hand. It needs updating when the indexes change.
 
 ## Terms
 

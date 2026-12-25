@@ -29,14 +29,14 @@ def files(coin: str, end: str = END) -> list[str]:
 
 
 def one_coin(coin: str, start: pd.Timestamp = START, end: str = END) -> dict:
-    absent = data.download(files(coin, end), workers=24)
+    absent = data.download_through(files(coin, end), pd.Timestamp(end).date(), workers=24)
     perp = f"{coin}USDT"
-    bars = data._read_klines(f"um/monthly/klines/{perp}/1h")
+    bars = data.read_futures_klines("klines", perp, "1h")
     grid = pd.date_range(bars.index[0], bars.index[-1], freq="1h", name="time")
     table = bars[["close", "volume", "taker_buy_volume"]].astype(float).reindex(grid)
     table["premium"] = np.nan  # not used by the signal
     table = table.join(data.hourly_open_interest(data._read_all(f"um/daily/metrics/{perp}")))
-    fine = data._read_klines(f"um/monthly/klines/{perp}/5m", "5min")["close"].astype(float)
+    fine = data.read_futures_klines("klines", perp, "5m")["close"].astype(float)
     hour = describe_hour(table)
     returns = trading.hourly_returns(fine, table.index)
     returns = returns[returns.index >= start]

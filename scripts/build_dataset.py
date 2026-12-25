@@ -6,17 +6,19 @@ from concurrent.futures import ProcessPoolExecutor
 
 from squeeze import data
 
-# Binance publishes a month's files just after it ends.
-LAST_MONTH = f"{dt.datetime.now(dt.UTC).replace(day=1) - dt.timedelta(days=2):%Y-%m}"
+# Binance publishes each day's files during the next day or two. Days it lacks are simply left out.
+YESTERDAY = dt.datetime.now(dt.UTC).date() - dt.timedelta(days=1)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--through", default=LAST_MONTH, help="last month, YYYY-MM")
-    last_month = dt.date.fromisoformat(parser.parse_args().through + "-01")
+    parser.add_argument("--through", default=str(YESTERDAY), help="last day, YYYY-MM-DD")
+    last_day = dt.date.fromisoformat(parser.parse_args().through)
     for step in ("hourly", "five_minute"):
         (data.DATA_DIR / step).mkdir(parents=True, exist_ok=True)
-    absent_files = [data.download(data.archive_files(coin, last_month)) for coin in data.COINS]
+    absent_files = [
+        data.download_through(data.archive_files(coin, last_day), last_day) for coin in data.COINS
+    ]
     with ProcessPoolExecutor(len(data.COINS)) as pool:
         tables = list(pool.map(data.build_hourly, data.COINS))
         fine = list(pool.map(data.build_five_minute, data.COINS))

@@ -27,6 +27,7 @@ from squeeze.stock_model import COVERING, HORIZON, RISE
 
 HOURS_BEFORE, HOURS_AFTER = 12, 36
 DAYS_BEFORE, DAYS_AFTER = 20, 40  # trading days
+FUND_SIZE = 2.0  # times the normal ten-day move
 SAME_RISE = pd.Timedelta(days=15)  # flagged weeks closer than this describe one rise
 
 
@@ -118,6 +119,62 @@ def rise_weeks(rows: pd.DataFrame, close: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([rows[rows["rise"] == 1], newest[np.array(so_far, bool)]])
 
 
+def compare_counts(
+    counts: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp
+) -> tuple[float | None, str | None]:
+    """Change (%) from the last count before a rise to the first after it, and when that came out.
+
+    These are the counts that stock_model.covering compares.
+    """
+    before, after = counts[counts.index <= start].iloc[-1:], counts[counts.index >= end].iloc[:1]
+    if not len(before) or not len(after):
+        return None, None
+    change = after["adjusted_interest"].iloc[0] / before["adjusted_interest"].iloc[0] - 1
+    return 100 * float(change), f"{after['known'].iloc[0]:%Y-%m-%d}"
+
+
+def _by_date(reports: pd.DataFrame, symbol: str) -> pd.DataFrame:
+    counts = reports[reports["symbol"] == symbol].sort_values("settled")
+    return counts.drop_duplicates("settled", keep="last").set_index("settled")
+
+
+def _rise(
+    symbol: str,
+    price: pd.Series,
+    counts: pd.DataFrame,
+    i: int,
+    zero: int,
+    change: float | None,
+    known: str | None,
+) -> dict:
+    """One large rise that starts on day `i`, with days counted from day `zero`."""
+    window, first = price.iloc[i : i + HORIZON + 1], max(zero, i - DAYS_BEFORE)
+    part = price.iloc[first : i + DAYS_AFTER + 1]
+    seen = counts[(counts.index >= part.index[0]) & (counts.index <= part.index[-1])]
+    end = i + HORIZON
+    later = price.iloc[end + 20] if end + 20 < len(price) else np.nan
+    return {
+        "symbol": symbol,
+        "kind": "short",
+        "class": stock_class(change),
+        "t": f"{price.index[i]:%Y-%m-%d}",
+        "first": int(first - zero),
+        "at": int(i - first),
+        "peak": int(np.nanargmax(window.to_numpy())),
+        "known": known,
+        "move": _change(window.max(), window.iloc[0]),
+        "positions": None if change is None else round(change, 2),
+        "after": _change(later, window.iloc[-1]) if end < len(price) else None,
+        "price": _numbers(part),
+        "counted": [int(k) for k in part.index.searchsorted(seen.index)],
+        "open": _numbers(seen["adjusted_interest"], 3),
+    }
+
+
+def _episodes(days: pd.DatetimeIndex) -> np.ndarray:
+    return np.r_[0, np.cumsum(np.diff(days) > SAME_RISE)]
+
+
 def stock_moves(
     rows: pd.DataFrame, close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp
 ) -> list[dict]:
@@ -128,56 +185,45 @@ def stock_moves(
     first week that meets the squeeze rule speaks for all of them.
     """
     flagged = rise_weeks(rows[rows.index >= since], close)
-    by_symbol = dict(tuple(reports.sort_values("settled").groupby("symbol")))
+    by_symbol = dict(tuple(reports.groupby("symbol")))
     days, zero = close.index, close.index.searchsorted(since)
     moves = []
     for symbol, weeks in flagged.groupby("symbol"):
         weeks = weeks.sort_index()
-        episode = np.r_[0, np.cumsum(np.diff(weeks.index) > SAME_RISE)]
-        price = close[symbol]
-        counts = by_symbol[symbol].drop_duplicates("settled", keep="last").set_index("settled")
-        for _, group in weeks.groupby(episode):
+        counts = _by_date(by_symbol[symbol], symbol)
+        for _, group in weeks.groupby(_episodes(weeks.index)):
             squeezes = group.index[group["squeeze"] == 1]
             start = squeezes[0] if len(squeezes) else group.index[0]
-            i = days.get_loc(start)
-            window = price.iloc[i : i + HORIZON + 1]
-            finished = i + HORIZON < len(days)
-            change, known = None, None
-            if finished:
-                # The same counts that stock_model.covering compares.
-                end = days[i + HORIZON]
-                before = counts[(counts.index <= start)].iloc[-1:]
-                after = counts[(counts.index >= end)].iloc[:1]
-                if pd.notna(group.at[start, "squeeze"]) and len(before) and len(after):
-                    change = 100 * (
-                        after["adjusted_interest"].iloc[0] / before["adjusted_interest"].iloc[0] - 1
-                    )
-                    known = f"{after['known'].iloc[0]:%Y-%m-%d}"
-            name = stock_class(change)
-            if (name == "squeeze") != (group.at[start, "squeeze"] == 1):
-                raise ValueError(
-                    f"{symbol} {start:%Y-%m-%d}: {name} disagrees with the squeeze rule"
-                )
-            first = max(zero, i - DAYS_BEFORE)
-            part = price.iloc[first : i + DAYS_AFTER + 1]
-            seen = counts[(counts.index >= part.index[0]) & (counts.index <= part.index[-1])]
-            later = price.iloc[i + HORIZON + 20] if i + HORIZON + 20 < len(days) else np.nan
-            moves.append(
-                {
-                    "symbol": symbol,
-                    "kind": "short",
-                    "class": name,
-                    "t": f"{start:%Y-%m-%d}",
-                    "first": int(first - zero),
-                    "at": int(i - first),
-                    "peak": int(np.nanargmax(window.to_numpy())),
-                    "known": known,
-                    "move": _change(window.max(), window.iloc[0]),
-                    "positions": None if change is None else round(float(change), 2),
-                    "after": _change(later, window.iloc[-1]) if finished else None,
-                    "price": _numbers(part),
-                    "counted": [int(k) for k in part.index.searchsorted(seen.index)],
-                    "open": _numbers(seen["adjusted_interest"], 3),
-                }
-            )
+            i, change, known = days.get_loc(start), None, None
+            if i + HORIZON < len(days) and pd.notna(group.at[start, "squeeze"]):
+                change, known = compare_counts(counts, start, days[i + HORIZON])
+            move = _rise(symbol, close[symbol], counts, i, zero, change, known)
+            if (move["class"] == "squeeze") != (group.at[start, "squeeze"] == 1):
+                raise ValueError(f"{symbol} {start:%Y-%m-%d} disagrees with the squeeze rule")
+            moves.append(move)
+    return sorted(moves, key=lambda m: m["t"])
+
+
+def fund_moves(close: pd.DataFrame, reports: pd.DataFrame, since: pd.Timestamp) -> list[dict]:
+    """Large rises in index funds, one column of `close` each.
+
+    A fund hardly ever rises 25% in ten days. As for crypto, a rise is large when it is more than
+    twice the normal size, here judged by the past 60 days. The rule on shares sold short is the
+    one for companies.
+    """
+    days, zero, moves = close.index, close.index.searchsorted(since), []
+    for symbol, price in close.items():
+        normal = np.log(price).diff().rolling(60).std() * np.sqrt(HORIZON)
+        ahead = price.shift(-1)[::-1].rolling(HORIZON, min_periods=1).max()[::-1]
+        size = np.log(ahead / price) / normal
+        starts = days[(size > FUND_SIZE) & (days >= since)]
+        if not len(starts):
+            continue
+        counts = _by_date(reports, symbol)
+        for start in starts[np.r_[True, np.diff(_episodes(starts)) > 0]]:
+            i, change, known = days.get_loc(start), None, None
+            if i + HORIZON < len(days):
+                change, known = compare_counts(counts, start, days[i + HORIZON])
+            move = _rise(symbol, price, counts, i, zero, change, known)
+            moves.append(move | {"fund": True, "size": round(float(size[start]), 3)})
     return sorted(moves, key=lambda m: m["t"])

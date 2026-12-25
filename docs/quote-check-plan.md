@@ -1,6 +1,6 @@
 # Checking the liquidity squeeze rule against real quotes: the plan
 
-Written, and the sample chosen, before any quotes were downloaded.
+Written, and the sample chosen, before any quotes were downloaded. The result is in [finding 09](findings/09-real-quotes.md).
 
 ## The question
 
@@ -43,8 +43,7 @@ If the rule is replaced, the saved forecasts stay as a record, and the 26-week t
 
 ## Running it
 
-It uses Alpaca's free plan, whose help page allows quotes of all exchanges once they are 15 minutes old. That is
-not tested yet with a key. The keys are used for market data only, at `data.alpaca.markets`. The script has no code for orders.
+It uses Alpaca's free plan, which allows quotes of all exchanges once they are 15 minutes old. The keys are used for market data only, at `data.alpaca.markets`. The script has no code for orders.
 
 ```bash
 python scripts/check_quotes.py download 3   # a quick test of the keys

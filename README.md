@@ -150,7 +150,7 @@ added by hand. It needs updating when the indexes change.
 - `squeeze/evaluate.py`: scores and uncertainty ranges
 - `squeeze/stocks.py`, `stock_model.py`, `stock_trading.py`: the same steps for US stocks
 - `squeeze/liquidity.py`: forecasts of US stocks becoming hard to trade ([finding 08](docs/findings/08-stock-liquidity.md))
-- `squeeze/quotes.py`: checks that rule against real bids and asks ([plan](docs/quote-check-plan.md))
+- `squeeze/quotes.py`: checks that rule against real bids and asks ([finding 09](docs/findings/09-real-quotes.md))
 - `forecasts/`: stock forecasts from each update, saved before the outcome is known
 - `scripts/`: experiments, with their output in `results/`
 

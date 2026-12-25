@@ -1,0 +1,19 @@
+Days with enough quotes: {'squeeze': '196 of 200', 'wide_only': '198 of 200', 'ordinary': '200 of 200'}
+
+Spread, as a multiple of normal for the same company (95% range, resampling weeks)
+  squeeze                   1.47 (1.31 to 1.66)
+  wide_only                 1.15 (1.05 to 1.27)
+  ordinary                  1.14 (1.05 to 1.24)
+  squeeze over wide_only    1.27 (1.19 to 1.38)
+  squeeze over ordinary     1.29 (1.19 to 1.39)
+
+Planned pass marks
+  yes  spreads were at least 1.25 times normal on squeeze days
+  yes  wider than on equally volatile days with normal trading
+
+Squeeze days by year
+  2020   2.38   n=40
+  2021   1.32   n=37
+  2022   1.36   n=40
+  2023   1.25   n=39
+  2024   1.26   n=40

@@ -13,7 +13,7 @@ and we found no dependable way to profit.** The result is a risk gauge, not a tr
 | How often do the riskiest cases move sharply? | Large fall: 23% of the riskiest 5% of hours, against 7% usually | 25% rise: 15% of the riskiest 1% of company weeks, against 2.6% usually |
 | Do market regimes improve the forecast? | No | No |
 | Does positioning data improve it? | Perhaps slightly, not confirmed | Not for rises. Slightly for which rises come with short covering |
-| Does acting on it make money after costs? | Not beyond luck | Not beyond luck |
+| Does acting on it make money after costs? | Not reliably (see below) | Not beyond luck |
 
 ## Three things we learned
 
@@ -23,6 +23,15 @@ and we found no dependable way to profit.** The result is a risk gauge, not a tr
    all when it was twice a month. US short interest comes twice a month.
 3. **Missing companies change conclusions.** With only the companies that still trade, short interest
    seemed to help forecast rises. Adding delisted ones made that disappear.
+
+## Can it become a trading signal?
+
+We tested twelve signals, planned in advance, and none passed. Only one still looked positive on 2025 and
+2026: **buying a coin for 24 hours after forced selling.** Applied unchanged to 15 coins it had never
+seen, it gained 0.39% per trade after costs (-0.04 to 0.79), which just misses the bar. Those falls did
+rebound more than other large falls, by 0.43% (0.10 to 0.77), so the squeeze rule does pick out something
+real. It is a lead to paper trade, not a signal to put money on. See the
+[plan and results](signal-plan.md).
 
 ## How the tests were kept fair
 

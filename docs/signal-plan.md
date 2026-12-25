@@ -129,3 +129,23 @@ fair test is to apply the frozen rule to other coins. None of their returns have
   buying after other large falls with 95% confidence.
 
 If it fails, the search ends here and the answer is that we found no trading signal in this data.
+
+## Round 4 result: just missed
+
+See `results/signals_unseen_coins.txt`. 1,873 trades on 15 coins.
+
+| Measure | Result per trade (95% range) | Needed |
+|---|---|---|
+| Gain over the coin's usual 24 hours, after costs | 0.39% (-0.04 to 0.79) | Above zero: **missed** |
+| The same, compared with buying after other large falls | 0.43% (0.10 to 0.77) | Above zero: **met** |
+
+Both were required, so the signal did not pass. Still, this is the best lead in the project. Coins do rebound more after
+falls that our rule calls forced than after other large falls, on coins the rule had never seen. That
+supports the squeeze definition itself.
+
+What is not shown is that the rebound can be relied on for profit. It lost in 2022 and 2025, gained most in 2023 and
+2024, and was positive for 12 of 15 coins. Those coins move together, so they are far from 15 separate tests.
+
+As planned, the search ends here. The rule is paper traded, unchanged, on all 18 coins with
+`scripts/paper_trade.py`. If the true gain is about this size, it would take roughly five years of paper trading to confirm it
+alone.

@@ -1,0 +1,25 @@
+1,873 trades after forced selling, 5,692 after other falls
+Gain per trade over the coin's usual 24 hours, after costs (%), 95% range
+  buy after forced selling              0.39 (-0.04 to 0.79)
+  the same, minus other large falls     0.43 (0.10 to 0.77)
+NOT PASSED
+  2022: -0.27  n=325
+  2023:  0.78  n=535
+  2024:  1.14  n=332
+  2025: -0.35  n=272
+  2026:  0.28  n=409
+  ADA: -0.09  n=117
+  ATOM:  0.72  n=113
+  AVAX: -0.10  n=122
+  BCH: -0.07  n=91
+  BNB:  0.19  n=116
+  DOGE:  0.71  n=149
+  DOT:  1.18  n=112
+  ETC:  1.07  n=115
+  FIL:  0.44  n=199
+  LINK:  0.13  n=123
+  LTC:  0.36  n=129
+  NEAR:  0.51  n=106
+  TRX:  0.50  n=115
+  UNI:  0.22  n=98
+  XRP:  0.06  n=168

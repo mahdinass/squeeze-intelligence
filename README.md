@@ -12,6 +12,9 @@ two unseen years, in both markets. Market regimes did not improve the forecasts.
 tell which rises come with short sellers buying back, but not which stocks will rise. Simple trading
 rules made no profit that can be told apart from luck.
 
+A planned search for a [trading signal](docs/signal-plan.md) found one lead and no proven signal: coins
+rebound more after forced selling than after other large falls.
+
 Read the [report](docs/report.md). To open the dashboard, run `scripts/update.sh` and then open
 `dashboard/index.html` in a browser.
 
@@ -56,6 +59,11 @@ python scripts/build_stocks.py          # about 10,000 downloads, then one table
 python scripts/run_stocks.py rise       # or squeeze; see --help for other versions
 python scripts/report_stocks.py         # picking companies within a week, and trading value
 python scripts/index_study.py           # QQQ, the Nasdaq-100 fund
+
+# Trading signals
+python scripts/run_signals.py stocks    # or crypto; then run_signals_2.py and run_signals_3.py
+python scripts/unseen_coins.py          # the best lead on 15 other coins
+python scripts/paper_trade.py           # the same lead on data since it was frozen
 
 scripts/update.sh                       # fetch new data and rebuild the whole dashboard
 ```

@@ -1,20 +1,24 @@
-"""Score the one frozen candidate, buying after forced selling, on data from after it was frozen.
+"""Score the one frozen candidate, buying after forced selling, on 18 coins after it was frozen.
 
 The rule is signal 7 of docs/signal-plan.md and must never change. Paper trading needs no luck with
 timing: the rule is fixed, so trades can be worked out whenever new data arrives.
 """
 
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from unseen_coins import COINS as MORE_COINS
+from unseen_coins import one_coin
 
 from squeeze import data, signals, trading
 from squeeze.evaluate import week_weights
 from squeeze.labels import describe_hour, onsets, strict_squeeze_signal
 
 FROZEN = pd.Timestamp("2026-12-25")
-MINIMUM = 30  # trades before a verdict means anything
+MINIMUM = 100  # trades before a verdict means anything
 
 
 def trades(coin: str, since: pd.Timestamp = FROZEN) -> pd.DataFrame:
@@ -29,8 +33,14 @@ def trades(coin: str, since: pd.Timestamp = FROZEN) -> pd.DataFrame:
 
 
 def main() -> None:
-    ledger = pd.concat([trades(coin) for coin in data.COINS]).sort_index()
     known_to = data.load("BTC", include_final_test=True).index[-1]
+    parts = [trades(coin) for coin in data.COINS]
+    if known_to >= FROZEN + pd.Timedelta(days=2):
+        last_day = f"{known_to - pd.Timedelta(hours=1):%Y-%m-%d}"
+        with ProcessPoolExecutor(3) as pool:
+            for more in pool.map(partial(one_coin, start=FROZEN, end=last_day), MORE_COINS):
+                parts.append(pd.DataFrame({"coin": more["coin"], "gain": more["forced"]}))
+    ledger = pd.concat(parts).sort_index()
     lines = [
         f"Paper trading from {FROZEN:%Y-%m-%d}, data to {known_to:%Y-%m-%d}: {len(ledger)} trades"
     ]

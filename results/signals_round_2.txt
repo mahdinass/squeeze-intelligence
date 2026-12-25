@@ -1,0 +1,12 @@
+Gain per trade over the coin's usual 24 hours, after costs (%)
+       7 buy after forced selling                 0.18 ( -0.73 to  1.13)  n=317  2020: 0.76, 2021: 0.87, 2022: -0.80, 2023: 0.05, 2024: 1.00
+         control: buy after other large falls    -0.14 ( -0.54 to  0.34)  n=780  2020: 0.06, 2021: -0.29, 2022: -0.57, 2023: 0.31, 2024: -0.09
+Yearly return (%)
+       8 collect funding, above cash              3.30 ( -0.84 to  8.43)  n=1,553  2020: 5.53, 2021: 15.10, 2022: -4.69, 2023: -0.94, 2024: 3.18
+  PASS   collect funding, before subtracting cash   8.30 (  4.16 to 13.43)  n=1,553  2020: 10.53, 2021: 20.10, 2022: 0.31, 2023: 4.06, 2024: 8.18
+       worst fall 0.43%, share of time held [0.83, 0.76, 0.65]
+Gain per 20-day trade over holding everyone, after costs (%)
+       9 avoid the most shorted                  -0.03 ( -0.08 to  0.01)  n=340  2018: -0.06, 2019: -0.01, 2020: -0.12, 2021: 0.06, 2022: -0.02, 2023: -0.03, 2024: -0.03
+          the avoided, against everyone          -0.19 ( -0.55 to  0.27)  n=340  2018: 0.13, 2019: -0.37, 2020: 0.65, 2021: -1.01, 2022: -0.25, 2023: -0.16, 2024: -0.21
+       10 avoid stocks that just jumped          -0.01 ( -0.08 to  0.05)  n=340  2018: 0.00, 2019: -0.00, 2020: -0.17, 2021: 0.07, 2022: 0.02, 2023: -0.01, 2024: 0.00
+          the avoided, against everyone          -0.63 ( -2.24 to  0.90)  n=338  2018: -2.23, 2019: -0.13, 2020: 2.73, 2021: -3.40, 2022: -0.36, 2023: -1.15, 2024: -0.68

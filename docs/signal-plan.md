@@ -52,3 +52,17 @@ Signal 8 pays 0.38% to open and close both sides, and assumes capital of 1.5 tim
 
 With ten ideas tried, the pass mark is now 99.5% confidence. For signals 9 and 10 the tables also show
 how the avoided companies did, because a small group moves the total little. The other rules are unchanged.
+
+## Round 2 result: none of the four passed
+
+See `results/signals_round_2.txt`.
+
+- **Collecting funding (8) came closest.** It earned 8.3% a year (4.2 to 13.4) with a worst fall of 0.4%, but
+  most of that came in 2020 and 2021. Above cash it made 3.3% (-0.8 to 8.4), and was behind cash in
+  2022 and 2023. The backtest also leaves out the main danger, which is an exchange failing.
+- **Buying after forced selling (7)** gained 0.18% per trade (-0.73 to 1.13), against -0.14% after other
+  large falls. The direction fits the idea, but it can't be told apart from luck.
+- **Avoiding the most shorted (9) or stocks that just jumped (10)** made no difference. The avoided stocks did lag
+  slightly, but not reliably.
+
+No signal has earned a look at 2025 and 2026, so that look has not been taken.

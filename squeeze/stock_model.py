@@ -170,6 +170,8 @@ def build(
     rows["rise"], rows["squeeze"] = pick(rise), pick(squeeze)
     # Entry at the next day's close, exit at the close `horizon` trading days after today.
     rows["next_return"] = pick(close.ffill(limit=horizon).shift(-horizon) / close.shift(-1) - 1)
+    recent_low = close.rolling(HORIZON + 1, min_periods=1).min()
+    rows["just_jumped"] = pick((close / recent_low - 1 >= RISE).astype(float)) == 1
     rows["symbol"] = keep.get_level_values(1)
     rows["source"] = np.where(rows["symbol"].isin(from_sec), "sec", "yahoo")
     rows.index = keep.get_level_values(0).rename("date")

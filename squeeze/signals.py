@@ -87,3 +87,39 @@ def sized(risk: pd.Series) -> pd.Series:
 
 def sharpe(hourly: pd.DataFrame | pd.Series):
     return hourly.mean() / hourly.std() * np.sqrt(24 * 365)
+
+
+def rebound_trades(
+    signal: pd.Series, returns: pd.Series, hold: int = 24, cost: float = 0.0014
+) -> pd.Series:
+    """Gain over the coin's usual `hold` hours, after costs, for each buy.
+
+    `returns` are hourly and start five minutes after each hour, so a buy fills after the signal.
+    """
+    ahead = returns.fillna(0)[::-1].rolling(hold).sum()[::-1]
+    return (ahead[signal.reindex(ahead.index, fill_value=False)] - ahead.mean() - cost).dropna()
+
+
+def carry_position(funding: pd.Series, enter: float = 0.05, leave: float = 0.0) -> pd.Series:
+    """1 while collecting funding, decided once a day from the past week's average yearly rate."""
+    yearly = funding.rolling(168).mean() * 3 * 365
+    choice = pd.Series(np.nan, index=funding.index)
+    choice[yearly > enter] = 1.0
+    choice[yearly < leave] = 0.0
+    daily = choice.ffill().fillna(0)
+    return daily.where(daily.index.hour == 0).ffill().fillna(0)
+
+
+def carry_profit(
+    table: pd.DataFrame, position: pd.Series, cost: float = 0.0019, capital: float = 1.5
+) -> pd.Series:
+    """Hourly profit of owning the coin and shorting the future, per unit of capital.
+
+    `cost` covers both sides of one change. The future is cheaper to buy back when its premium over
+    the coin has shrunk.
+    """
+    funding, premium = table["funding"], table["premium"].ffill()
+    due = funding.where(funding.index.hour % 8 == 0, 0).shift(-1).fillna(0)
+    basis = -premium.diff().shift(-1).fillna(0)
+    trades = position.diff().abs().fillna(position.abs())
+    return (position * (due + basis) - cost * trades) / capital

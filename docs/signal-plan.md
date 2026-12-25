@@ -29,3 +29,26 @@ should put money on it before it has also passed on paper.
 
 If nothing passes, the write-up says so. Changing a signal after seeing its result makes it a new idea,
 which must be listed here with the total count of ideas tried.
+
+## Round 1 result: none of the six passed
+
+See `results/signals_stocks.txt` and `results/signals_crypto.txt`. The gauge knows how far prices may
+move, not which way. Ranking companies by expected return lost money after costs, and sizing by
+risk did not improve on always holding.
+
+## Round 2: four different ideas, written before testing
+
+These do not ask the gauge for a direction. Each rests on a reason why someone would pay us.
+
+| # | Signal | Why it might work | Compared with |
+|---|---|---|---|
+| 7 | **Buy after forced selling, crypto.** When a strict long squeeze is seen, buy and hold for 24 hours. | Forced sellers accept bad prices, which may rebound. | The coin's average 24 hours, after 0.14% in costs |
+| 8 | **Collect funding, crypto.** Own the coin and short the same amount of the future, so price moves cancel. Hold while the past week's funding is above 5% a year, and leave when it is below zero. | Buyers on margin pay a fee to hold. | 5% a year, roughly what cash paid |
+| 9 | **Avoid the most shorted.** Leave out the 10% of companies that would take longest to buy back. | Published research finds that heavily shorted stocks lag. | Equal holding of all companies |
+| 10 | **Avoid stocks that just jumped.** Leave out companies that rose 25% or more within the past ten days. | Buying pressure in a squeeze ends. | Equal holding of all companies |
+
+Signal 8 pays 0.38% to open and close both sides, and assumes capital of 1.5 times the position. Signals
+9 and 10 are held 20 trading days and pay for the part that differs.
+
+With ten ideas tried, the pass mark is now 99.5% confidence. For signals 9 and 10 the tables also show
+how the avoided companies did, because a small group moves the total little. The other rules are unchanged.

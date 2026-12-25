@@ -6,10 +6,13 @@ from concurrent.futures import ProcessPoolExecutor
 
 from squeeze import data
 
+# Binance publishes a month's files just after it ends.
+LAST_MONTH = f"{dt.datetime.now(dt.UTC).replace(day=1) - dt.timedelta(days=2):%Y-%m}"
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--through", default="2026-11", help="last month, YYYY-MM")
+    parser.add_argument("--through", default=LAST_MONTH, help="last month, YYYY-MM")
     last_month = dt.date.fromisoformat(parser.parse_args().through + "-01")
     for step in ("hourly", "five_minute"):
         (data.DATA_DIR / step).mkdir(parents=True, exist_ok=True)

@@ -194,11 +194,16 @@ def forecast(
     heavily_shorted_only: bool = True,
     include_final_test: bool = False,
     end: pd.Timestamp = FINAL_TEST_START,
+    names: tuple[str, ...] = tuple(SETS),
 ) -> pd.DataFrame:
-    """Out-of-sample forecasts of "rise" or "squeeze" from every feature set."""
+    """Out-of-sample forecasts of "rise" or "squeeze" from the named feature sets."""
     rows, columns = build(include_final_test, horizon, heavily_shorted_only)
     rows["target"] = rows[outcome]
-    sets = {name: [c for b in blocks for c in columns[b]] for name, blocks in SETS.items()}
+    sets = {
+        name: [c for b in blocks for c in columns[b]]
+        for name, blocks in SETS.items()
+        if name in names
+    }
     embargo = EMBARGO + pd.Timedelta(days=1.5 * (horizon - HORIZON))
     result = walk_forward(rows, sets, end, FIRST_FOLD, embargo)
     tested = rows[(rows.index >= FIRST_FOLD) & (rows.index < end)]

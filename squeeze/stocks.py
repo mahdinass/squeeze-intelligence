@@ -48,9 +48,9 @@ NOT_A_COMPANY = (
 )
 
 
-def fetch(url: str, path: Path, agent: str = "Mozilla/5.0") -> bool:
-    """Save one file unless it is already here. False when the server does not have it."""
-    if path.exists():
+def fetch(url: str, path: Path, agent: str = "Mozilla/5.0", refresh: bool = False) -> bool:
+    """Save one file unless it is already here (or `refresh` is set). False when the server does not have it."""
+    if path.exists() and not refresh:
         return True
     path.parent.mkdir(parents=True, exist_ok=True)
     for attempt in range(4):
@@ -100,7 +100,7 @@ def download_short_volume(last_day: dt.date) -> int:
     )
 
 
-def download_yahoo(symbols: list[str]) -> int:
+def download_yahoo(symbols: list[str], refresh: bool = False) -> int:
     start = int(pd.Timestamp("2017-06-01", tz="UTC").timestamp())
     end = int(pd.Timestamp.now(tz="UTC").timestamp())
     query = f"period1={start}&period2={end}&interval=1d&events=split"
@@ -126,7 +126,7 @@ def download_sec_prices(last_day: dt.date) -> int:
     return found
 
 
-def _parallel(jobs: list[tuple[str, Path]], workers: int = 12) -> int:
+def _parallel(jobs: list[tuple], workers: int = 12) -> int:
     with ThreadPoolExecutor(workers) as pool:
         return sum(pool.map(lambda job: fetch(*job), jobs))
 

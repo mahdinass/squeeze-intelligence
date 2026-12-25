@@ -1,0 +1,4 @@
+Ranking gain from short interest within a week, 2025 and 2026, heavily shorted
+  large rise, against all others       0.803   0.0010 (-0.0006 to 0.0024)
+  squeeze, against all others          0.712   0.0045 (0.0017 to 0.0071)
+  squeeze, against other large rises   0.402   0.0124 (0.0050 to 0.0186)

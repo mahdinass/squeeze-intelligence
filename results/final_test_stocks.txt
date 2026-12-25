@@ -1,0 +1,25 @@
+rise: 73,433 company weeks, 1,937 events (2.64%), 2025-01-03 to 2026-11-27
+squeeze: 73,342 company weeks, 304 events (0.41%), 2025-01-03 to 2026-11-27
+squeeze_all: 230,490 company weeks, 741 events (0.32%), 2025-01-03 to 2026-11-27
+
+1 short interest, all companies                                  0.0044 (0.0015 to 0.0068)  yes
+2 short interest, heavily shorted                                0.0045 (0.0017 to 0.0071)  yes
+3 daily short volume, all companies                              0.0006 (-0.0007 to 0.0019)  not confirmed
+4 regimes, large rises                                          -0.0001 (-0.0010 to 0.0009)  not confirmed
+5 risk gauge skill, large rises (%)                              3.5215 (2.7999 to 4.1290)  yes
+6 trading, return above the group per trade (%)                  0.0878 (-1.0003 to 1.1058)  not confirmed
+  net return per trade 0.41%
+
+rise: forecast level, stated and actual (%)
+    0- 50    0.67    0.51  n=36,716
+   50- 80    2.36    2.75  n=22,030
+   80- 95    5.17    6.48  n=11,015
+   95- 99    9.30   10.93  n=2,937
+   99-100   16.09   14.56  n=735
+
+squeeze: forecast level, stated and actual (%)
+    0- 50    0.16    0.16  n=36,671
+   50- 80    0.44    0.53  n=22,002
+   80- 95    0.81    0.77  n=11,001
+   95- 99    1.32    1.19  n=2,934
+   99-100    2.17    1.23  n=734

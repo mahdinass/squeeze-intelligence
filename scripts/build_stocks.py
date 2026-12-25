@@ -1,6 +1,7 @@
 """Download the US stock data and report how complete it is.
 
-Usage: python scripts/build_stocks.py [last_day]
+Usage: python scripts/build_stocks.py [last_day] [--refresh | --offline]
+--refresh downloads every Yahoo price again, which a weekly update needs.
 """
 
 import datetime as dt
@@ -13,7 +14,8 @@ from squeeze.data import DATA_DIR
 
 
 def main() -> None:
-    last_day = dt.date.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else "2026-11-30")
+    days = [a for a in sys.argv[1:] if not a.startswith("--")]
+    last_day = dt.date.fromisoformat(days[0] if days else f"{dt.datetime.now(dt.UTC):%Y-%m-%d}")
     if "--offline" not in sys.argv:
         stocks.download_short_interest(last_day)
         stocks.download_short_volume(last_day)
@@ -23,7 +25,7 @@ def main() -> None:
     shorted = stocks.heavily_shorted(reports)
     symbols = sorted(set(reports.loc[shorted, "symbol"]))
     if "--offline" not in sys.argv:
-        stocks.download_yahoo([*symbols, "SPY", "QQQ"])
+        stocks.download_yahoo([*symbols, "SPY", "QQQ"], refresh="--refresh" in sys.argv)
     print(f"{len(symbols):,} companies were heavily shorted at least once")
 
     reports = reports[reports["symbol"].isin(symbols)].assign(heavily_shorted=shorted)

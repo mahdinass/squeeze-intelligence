@@ -18,7 +18,7 @@ from squeeze.features import price_features
 from squeeze.labels import describe_hour, large_move, onsets, strict_squeeze_signal
 from squeeze.pipeline import EMBARGO, build_inputs, folds, new_model, targets, walk_forward
 
-START, END = pd.Timestamp("2023-01-01"), pd.Timestamp("2026-12-01")
+START, END = pd.Timestamp("2023-01-01"), data.load("BTC", True).index[-1].floor("D")
 HORIZON, STEP = 4, 4
 EVENTS = {
     "rise": (large_move, "short"),
@@ -108,24 +108,6 @@ def coin_payload(coin: str, forecasts: pd.DataFrame) -> dict:
     return payload
 
 
-def reliability() -> dict:
-    """Forecast against actual frequency in the final test, from the stored one-time run."""
-    rows = pd.read_parquet(data.DATA_DIR / "final_test.parquet")
-    rows = rows[(rows["time"] >= data.FINAL_TEST_START) & (rows["horizon"] == HORIZON)]
-    labels = {"any large move": ("rise", "fall"), "strict squeeze": ("shortSqueeze", "longSqueeze")}
-    out = {}
-    for (event, direction), part in rows.groupby(["event", "direction"]):
-        if event not in labels:
-            continue
-        p, y = part["calibrated|price+positioning"], part["target"]
-        band = pd.qcut(p, [0, 0.5, 0.8, 0.95, 1], labels=False)
-        out[labels[event][direction == "long"]] = [
-            [round(100 * p[band == b].mean(), 2), round(100 * y[band == b].mean(), 2)]
-            for b in range(4)
-        ]
-    return out
-
-
 def main() -> None:
     with ProcessPoolExecutor(mp_context=get_context("spawn")) as pool:
         parts = list(pool.map(run, EVENTS))
@@ -141,7 +123,7 @@ def main() -> None:
         "regimes": REGIMES,
         "drivers": list(DRIVERS),
         "typical": typical,
-        "reliability": reliability(),
+        "reliability": json.loads(Path("results/reliability.json").read_text())["crypto"],
         "coins": {coin: coin_payload(coin, forecasts) for coin in data.COINS},
     }
     text = json.dumps(payload, separators=(",", ":"), allow_nan=False)

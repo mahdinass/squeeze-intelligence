@@ -1,0 +1,23 @@
+squeeze: 502,436 company weeks, 1,513 events (0.30%)
+score                  skill    auc   lift
+forecast                                  
+average                0.000  0.481  0.542
+price                  0.328  0.789  5.367
+price+regimes          0.041  0.783  5.301
+price+interest         0.267  0.792  5.208
+price+interest+volume  0.276  0.792  5.222
+
+Gain over price alone, 95% range from resampling months
+  price+regimes          auc_gain   -0.0052 (-0.0162 to 0.0046)
+  price+regimes          skill_gain -0.2870 (-0.8295 to 0.1614)
+  price+interest         auc_gain    0.0037 (0.0020 to 0.0054)
+  price+interest         skill_gain -0.0604 (-0.1053 to -0.0226)
+  price+interest+volume  auc_gain    0.0038 (0.0015 to 0.0064)
+  price+interest+volume  skill_gain -0.0516 (-0.1027 to -0.0103)
+
+Forecast level, stated and actual (%)
+    0- 50    0.10    0.08  n=251,218
+   50- 80    0.34    0.25  n=150,730
+   80- 95    0.86    0.74  n=75,366
+   95- 99    1.88    1.45  n=20,097
+   99-100    4.05    2.07  n=5,025

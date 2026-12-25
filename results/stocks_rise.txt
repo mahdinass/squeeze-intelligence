@@ -1,0 +1,23 @@
+rise: 155,369 company weeks, 3,679 events (2.37%)
+score                  skill    auc   lift
+forecast                                  
+average                0.000  0.437  0.489
+price                  1.964  0.769  3.827
+price+regimes          0.435  0.764  3.382
+price+interest         1.972  0.770  3.855
+price+interest+volume  1.981  0.770  3.849
+
+Gain over price alone, 95% range from resampling months
+  price+regimes          auc_gain   -0.0048 (-0.0134 to 0.0042)
+  price+regimes          skill_gain -1.5287 (-3.6390 to -0.0852)
+  price+interest         auc_gain    0.0009 (-0.0004 to 0.0019)
+  price+interest         skill_gain  0.0078 (-0.1125 to 0.0917)
+  price+interest+volume  auc_gain    0.0007 (-0.0005 to 0.0018)
+  price+interest+volume  skill_gain  0.0166 (-0.1139 to 0.1038)
+
+Forecast level, stated and actual (%)
+    0- 50    0.80    0.60  n=77,684
+   50- 80    2.65    2.56  n=46,611
+   80- 95    5.81    5.61  n=23,305
+   95- 99   11.00    8.37  n=6,215
+   99-100   21.70   12.10  n=1,554

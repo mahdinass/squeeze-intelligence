@@ -18,8 +18,10 @@ EMBARGO = pd.Timedelta(hours=24)  # training outcomes must be known before a fol
 FIRST_FOLD = pd.Timestamp("2022-07-01")
 
 
-def folds(end: pd.Timestamp) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
-    edges = [*pd.date_range(FIRST_FOLD, end, freq="6MS")]
+def folds(
+    end: pd.Timestamp, first: pd.Timestamp = FIRST_FOLD
+) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    edges = [*pd.date_range(first, end, freq="6MS")]
     if edges[-1] < end:
         edges.append(end)
     return list(itertools.pairwise(edges))
@@ -86,7 +88,11 @@ def recalibrate(past_p: np.ndarray, past_y: np.ndarray, p: np.ndarray) -> np.nda
 
 
 def walk_forward(
-    rows: pd.DataFrame, feature_sets: dict[str, list[str]], end: pd.Timestamp
+    rows: pd.DataFrame,
+    feature_sets: dict[str, list[str]],
+    end: pd.Timestamp,
+    first: pd.Timestamp = FIRST_FOLD,
+    embargo: pd.Timedelta = EMBARGO,
 ) -> pd.DataFrame:
     """Out-of-sample forecasts for every feature set.
 
@@ -95,8 +101,8 @@ def walk_forward(
     outcome is unknown or undefined (NaN) are forecast, but never learned from.
     """
     output = []
-    for start, stop in folds(end):
-        train = rows[(rows.index < start - EMBARGO) & rows["target"].notna()]
+    for start, stop in folds(end, first):
+        train = rows[(rows.index < start - embargo) & rows["target"].notna()]
         test = rows[(rows.index >= start) & (rows.index < stop)]
         keep = test[["coin", "regime", "target"]].copy()
         average = train.groupby("coin")["target"].mean()
@@ -111,7 +117,7 @@ def walk_forward(
             calibrated = keep[f"blend|{name}"].to_numpy()
             if output:
                 past = pd.concat(output)
-                past = past[(past.index < start - EMBARGO) & past["target"].notna()]
+                past = past[(past.index < start - embargo) & past["target"].notna()]
                 calibrated = recalibrate(
                     past[f"blend|{name}"].to_numpy(), past["target"].to_numpy(), calibrated
                 )

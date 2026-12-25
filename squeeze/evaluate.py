@@ -40,12 +40,12 @@ class Ranking:
         return float(np.average(self.outcome[top], weights=w[top]) / average) if average else np.nan
 
 
-def week_weights(times: pd.DatetimeIndex, draws: int = 500, seed: int = 0):
-    """Yield row weights for block-bootstrap samples made of whole calendar weeks.
+def week_weights(times: pd.DatetimeIndex, draws: int = 500, seed: int = 0, block: str = "W"):
+    """Yield row weights for block-bootstrap samples made of whole calendar weeks (or months).
 
     Coins sharing a week stay together, because they tend to squeeze together.
     """
-    codes, weeks = pd.factorize(times.to_period("W"))
+    codes, weeks = pd.factorize(times.to_period(block))
     rng = np.random.default_rng(seed)
     for _ in range(draws):
         picks = rng.integers(0, len(weeks), len(weeks))
@@ -53,7 +53,12 @@ def week_weights(times: pd.DatetimeIndex, draws: int = 500, seed: int = 0):
 
 
 def summarise(
-    times: pd.DatetimeIndex, outcome: np.ndarray, forecasts: dict[str, np.ndarray], reference: str
+    times: pd.DatetimeIndex,
+    outcome: np.ndarray,
+    forecasts: dict[str, np.ndarray],
+    reference: str,
+    block: str = "W",
+    draws: int = 500,
 ) -> pd.DataFrame:
     """Score every forecast, plus its Brier-skill and AUC gain over the one listed before it."""
     names = list(forecasts)
@@ -72,8 +77,8 @@ def summarise(
         return out
 
     point = pd.Series(scores(np.ones(len(outcome))))
-    draws = pd.DataFrame([scores(w) for w in week_weights(times)])
+    sampled = pd.DataFrame([scores(w) for w in week_weights(times, draws, block=block)])
     table = pd.DataFrame(
-        {"value": point, "low": draws.quantile(0.025), "high": draws.quantile(0.975)}
+        {"value": point, "low": sampled.quantile(0.025), "high": sampled.quantile(0.975)}
     )
     return table.rename_axis(["forecast", "score"])

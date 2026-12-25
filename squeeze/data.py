@@ -43,15 +43,14 @@ def _days(first: dt.date, last: dt.date) -> list[str]:
     return [str(d.date()) for d in pd.date_range(first, last)]
 
 
-def archive_files(coin: str, last_month: dt.date) -> list[str]:
-    """Archive paths needed for one coin, through the end of `last_month`."""
+def archive_files(coin: str, last_day: dt.date) -> list[str]:
+    """Archive paths needed for one coin through `last_day`, using one file per month if it exists."""
     perp, coin_margined = f"{coin}USDT", f"{coin}USD_PERP"
     first = OPEN_INTEREST_START[coin]
     # Two extra months of prices warm up the 30-day volatility window.
     first_price = (pd.Period(first, "M") - 2).start_time.date()
-    last_day = pd.Period(last_month, "M").end_time.date()
     files = []
-    for month in _months(first_price, last_month):
+    for month in _months(first_price, last_day):
         files += [
             f"um/monthly/klines/{perp}/1h/{perp}-1h-{month}.zip",
             f"um/monthly/klines/{perp}/5m/{perp}-5m-{month}.zip",
@@ -99,6 +98,35 @@ def download(files: list[str], workers: int = 16) -> list[str]:
         return [name for name in pool.map(fetch, files) if name]
 
 
+def daily_files(absent: list[str], last_day: dt.date) -> list[str]:
+    """Daily files that stand in for recent monthly ones, which come out after the month ends.
+
+    Funding has no daily files, so the premium it is worked out from is fetched minute by minute.
+    """
+    recent, files = str(pd.Period(last_day, "M") - 1), []
+    for name in absent:
+        month = name.removesuffix(".zip")[-7:]
+        if not name.startswith("um/monthly/") or month < recent:
+            continue
+        first = pd.Period(month, "M").start_time.date()
+        end = min(last_day, pd.Period(month, "M").end_time.date())
+        folder, stem = name.rsplit("/", 1)
+        folder, stem = folder.replace("monthly", "daily", 1), stem.removesuffix(f"{month}.zip")
+        if "/fundingRate/" in name:
+            perp = folder.rsplit("/", 1)[1]
+            folder, stem = f"um/daily/premiumIndexKlines/{perp}/1m", f"{perp}-1m-"
+            first -= dt.timedelta(days=1)  # the first payment covers the hours before midnight
+        files += [f"{folder}/{stem}{d}.zip" for d in _days(first, end)]
+    return files
+
+
+def download_through(files: list[str], last_day: dt.date, workers: int = 16) -> list[str]:
+    """Like `download`, but fills recent gaps in the monthly files with daily ones."""
+    absent = download(files, workers)
+    download(daily_files(absent, last_day), workers)
+    return absent
+
+
 def _read_all(folder: str, columns: list[str] | None = None) -> pd.DataFrame:
     """Concatenate every CSV in a folder. Older kline files have no header row."""
     frames = []
@@ -120,6 +148,49 @@ def _read_klines(folder: str, step: str = "1h") -> pd.DataFrame:
     closes_at = pd.to_datetime(bars["open_time"], unit="ms") + pd.Timedelta(step)
     bars.index = pd.DatetimeIndex(closes_at.astype("datetime64[ns]"), name="time")
     return bars[~bars.index.duplicated()].sort_index()
+
+
+def read_futures_klines(kind: str, perp: str, step: str) -> pd.DataFrame:
+    """Monthly files, then the daily ones for days that no monthly file covers yet."""
+    size = {"1h": "1h", "5m": "5min", "1m": "1min"}[step]
+    folders = [f"um/{period}/{kind}/{perp}/{step}" for period in ("monthly", "daily")]
+    parts = [_read_klines(f, size) for f in folders if any((DATA_DIR / "raw" / f).glob("*.zip"))]
+    if not parts:
+        raise FileNotFoundError(f"no {step} {kind} for {perp}: download first")
+    bars = pd.concat(parts)
+    return bars[~bars.index.duplicated()].sort_index()
+
+
+def estimate_funding(premium: pd.DataFrame) -> pd.Series:
+    """Funding at 00:00, 08:00 and 16:00, from the premium in the eight hours before.
+
+    Binance averages the premium with later minutes counting more, then pulls the result towards
+    0.01%. It samples every few seconds and we only have minutes, so this is close but not exact.
+    """
+    minutes = 8 * 60
+    level = premium[["open", "high", "low", "close"]].astype(float).mean(axis=1).asfreq("1min")
+    weights = np.arange(1, minutes + 1) / np.arange(1, minutes + 1).sum()
+    paid_at = level.index[(level.index.hour % 8 == 0) & (level.index.minute == 0)]
+    rates = {}
+    for when in paid_at:
+        window = level[when - pd.Timedelta(minutes=minutes - 1) : when]
+        if len(window) == minutes and window.notna().all():
+            average = float(window.to_numpy() @ weights)
+            rates[when] = average + float(np.clip(1e-4 - average, -5e-4, 5e-4))
+    return pd.Series(rates, dtype=float)
+
+
+def funding_rates(perp: str) -> pd.Series:
+    """Published funding, continued with estimates until the month's file is out."""
+    paid = _read_all(f"um/monthly/fundingRate/{perp}")
+    times = pd.to_datetime(paid["calc_time"], unit="ms").astype("datetime64[ns]").dt.round("1h")
+    rate = pd.Series(paid["last_funding_rate"].to_numpy(float), index=times)
+    rate = rate[~rate.index.duplicated()].sort_index()
+    folder = f"um/daily/premiumIndexKlines/{perp}/1m"
+    if not any((DATA_DIR / "raw" / folder).glob("*.zip")):
+        return rate
+    estimate = estimate_funding(_read_klines(folder, "1min"))
+    return pd.concat([rate, estimate[estimate.index > rate.index[-1]]])
 
 
 def _open_interest(metrics: pd.DataFrame) -> pd.Series:
@@ -150,20 +221,16 @@ def hourly_open_interest(metrics: pd.DataFrame) -> pd.DataFrame:
 def build_hourly(coin: str) -> pd.DataFrame:
     """Prices, open interest, funding and, where available, liquidations for one coin."""
     perp, coin_margined = f"{coin}USDT", f"{coin}USD_PERP"
-    bars = _read_klines(f"um/monthly/klines/{perp}/1h")
+    bars = read_futures_klines("klines", perp, "1h")
     columns = ["open", "high", "low", "close", "volume", "taker_buy_volume"]
     # A complete hourly grid, so that a shift of n rows is always n hours.
     grid = pd.date_range(bars.index[0], bars.index[-1], freq="1h", name="time")
     table = bars[columns].astype(float).reindex(grid)
 
-    premium = _read_klines(f"um/monthly/premiumIndexKlines/{perp}/1h")["close"]
+    premium = read_futures_klines("premiumIndexKlines", perp, "1h")["close"]
     table["premium"] = premium.astype(float).reindex(grid)
 
-    funding = _read_all(f"um/monthly/fundingRate/{perp}")
-    paid_at = pd.to_datetime(funding["calc_time"], unit="ms").dt.round("1h")
-    rate = pd.Series(funding["last_funding_rate"].to_numpy(float), index=paid_at)
-    rate = rate[~rate.index.duplicated()].sort_index()
-    table["funding"] = rate.reindex(grid).ffill(limit=24)
+    table["funding"] = funding_rates(perp).reindex(grid).ffill(limit=24)
 
     metrics = _read_all(f"um/daily/metrics/{perp}")
     table = table.join(hourly_open_interest(metrics))
@@ -173,7 +240,7 @@ def build_hourly(coin: str) -> pd.DataFrame:
 def build_five_minute(coin: str) -> pd.DataFrame:
     """Prices, volume and open interest every five minutes, stamped at each bar's close."""
     perp = f"{coin}USDT"
-    bars = _read_klines(f"um/monthly/klines/{perp}/5m", "5min")
+    bars = read_futures_klines("klines", perp, "5m")
     grid = pd.date_range(bars.index[0], bars.index[-1], freq="5min", name="time")
     table = bars[["close", "volume", "taker_buy_volume"]].astype(float).reindex(grid)
     # Readings are stamped a few seconds to minutes late at times: only ever look backwards.

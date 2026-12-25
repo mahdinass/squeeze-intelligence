@@ -75,6 +75,17 @@ def covering(reports: pd.DataFrame, close: pd.DataFrame, horizon: int = HORIZON)
     return after / before - 1
 
 
+def adjust_interest(reports: pd.DataFrame, factor: pd.DataFrame) -> pd.DataFrame:
+    """Add share counts that match split-adjusted prices, for the companies in `factor`."""
+    reports = reports[reports["symbol"].isin(factor.columns)].copy()
+    at_report = factor.reindex(factor.index.union(reports["settled"].unique())).ffill().stack()
+    keys = pd.MultiIndex.from_frame(reports[["settled", "symbol"]])
+    reports["adjusted_interest"] = (
+        reports["short_interest"].to_numpy() * at_report.reindex(keys).to_numpy()
+    )
+    return reports
+
+
 def build(
     include_final_test: bool = False, horizon: int = HORIZON, heavily_shorted_only: bool = True
 ) -> tuple[pd.DataFrame, dict[str, list[str]]]:
@@ -103,12 +114,7 @@ def build(
     dollars = past[symbols] * shares
     daily = np.log(past[symbols]).diff()
 
-    reports = reports[reports["symbol"].isin(symbols)].copy()
-    at_report = factor.reindex(factor.index.union(reports["settled"].unique())).ffill().stack()
-    keys = pd.MultiIndex.from_frame(reports[["settled", "symbol"]])
-    reports["adjusted_interest"] = (
-        reports["short_interest"].to_numpy() * at_report.reindex(keys).to_numpy()
-    )
+    reports = adjust_interest(reports, factor)
 
     def latest(column, order=0):
         return published(reports, column, days, order).reindex(columns=symbols)

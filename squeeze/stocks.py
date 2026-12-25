@@ -7,6 +7,7 @@
 """
 
 import datetime as dt
+import http.client
 import json
 import os
 import time
@@ -23,6 +24,7 @@ import pandas as pd
 
 from squeeze.data import DATA_DIR
 
+INDEX_FUNDS = ("SPY", "QQQ")  # the S&P 500 and the Nasdaq-100
 FINRA = "https://cdn.finra.org/equity"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart"
 SEC = "https://www.sec.gov/files/data/fails-deliver-data"
@@ -66,7 +68,7 @@ def fetch(url: str, path: Path, agent: str = "Mozilla/5.0", refresh: bool = Fals
             if error.code in (403, 404):
                 return False
             time.sleep(2**attempt)
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.IncompleteRead):  # includes connections cut off halfway
             time.sleep(2**attempt)
     raise OSError(f"could not download {url}")
 

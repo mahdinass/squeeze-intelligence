@@ -1,6 +1,6 @@
 #!/bin/sh
 # Download whatever is new and rebuild both halves of the dashboard. Takes about 20 minutes on an
-# empty machine. US stocks gain a week at a time, crypto a month at a time.
+# empty machine. US stocks gain a week at a time. Crypto runs to a day or two ago.
 set -e
 cd "$(dirname "$0")/.."
 export PYTHONPATH=. PYTHONWARNINGS=ignore

@@ -1,0 +1,37 @@
+490,945 company weeks, 3,040 companies, 15,260 squeezes (3.11%)
+left out because one had just happened: 4.5% of rows
+
+Scores with 95% ranges from resampling months. Gains are over the row above
+                     value    low   high
+forecast score                          
+average  skill       0.000  0.000  0.000
+         auc         0.511  0.446  0.586
+         lift        0.591  0.164  1.124
+simple   skill       0.991 -0.403  2.628
+         auc         0.688  0.662  0.722
+         lift        3.135  2.515  4.202
+full     skill       3.852  2.082  6.219
+         auc         0.758  0.734  0.786
+         lift        4.708  3.818  5.772
+simple   skill_gain  0.991 -0.403  2.628
+         auc_gain    0.177  0.134  0.224
+full     skill_gain  2.861  1.683  4.430
+         auc_gain    0.070  0.059  0.082
+
+Forecast level, stated and actual (%)
+    0- 50    0.97    1.02  n=245,472
+   50- 80    2.91    3.10  n=147,284
+   80- 95    6.71    6.24  n=73,641
+   95- 99   14.44   12.66  n=19,638
+   99-100   30.34   22.51  n=4,910
+
+Highest 5% of forecasts within each week, against all companies that week (%)
+  2020               usual  4.10   highest 10.37   n=81,798
+  2021               usual  2.58   highest 10.01   n=104,384
+  2022               usual  3.84   highest 13.82   n=100,127
+  2023               usual  2.37   highest  9.17   n=100,621
+  2024               usual  2.87   highest 10.12   n=104,015
+  $5-50m a day       usual  3.75   highest 10.66   n=275,615
+  $50-500m a day     usual  2.41   highest 10.97   n=190,195
+  over $500m a day   usual  1.31   highest  8.25   n=25,135
+  all                usual  3.11   highest 10.70   n=490,945

@@ -9,3 +9,4 @@ python scripts/paper_trade.py
 python scripts/build_dashboard.py
 python scripts/build_stocks.py --refresh
 python scripts/build_stock_dashboard.py
+python scripts/forecast_liquidity.py

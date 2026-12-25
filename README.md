@@ -58,6 +58,7 @@ A second question runs through all phases: how much does the detail of positioni
 - [04. Crypto: final test on 2025 and 2026](docs/findings/04-final-test.md)
 - [05. US stocks](docs/findings/05-us-stocks.md)
 - [06. US stocks: final test](docs/findings/06-stocks-final-test.md)
+- [08. US stocks: forecasting when a stock gets hard to trade](docs/findings/08-stock-liquidity.md)
 
 ## Run it
 
@@ -84,6 +85,7 @@ python scripts/build_stocks.py          # about 10,000 downloads, then one table
 python scripts/run_stocks.py rise       # or squeeze; see --help for other versions
 python scripts/report_stocks.py         # picking companies within a week, and trading value
 python scripts/index_study.py           # QQQ, the Nasdaq-100 fund
+python scripts/run_liquidity.py         # forecasting when a stock gets hard to trade
 
 # Trading signals
 python scripts/run_signals.py stocks    # or crypto; then run_signals_2.py and run_signals_3.py
@@ -127,6 +129,7 @@ added by hand. It needs updating when the indexes change.
 - `squeeze/trading.py`: trading rules, costs and profit
 - `squeeze/evaluate.py`: scores and uncertainty ranges
 - `squeeze/stocks.py`, `stock_model.py`, `stock_trading.py`: the same steps for US stocks
+- `squeeze/liquidity.py`: forecasts of US stocks becoming hard to trade
 - `forecasts/`: stock forecasts from each update, saved before the outcome is known
 - `scripts/`: experiments, with their output in `results/`
 

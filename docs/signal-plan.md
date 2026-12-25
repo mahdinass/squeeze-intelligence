@@ -66,3 +66,24 @@ See `results/signals_round_2.txt`.
   slightly, but not reliably.
 
 No signal has earned a look at 2025 and 2026, so that look has not been taken.
+
+## Round 3: trade the size of moves, written before testing
+
+Our evidence says we can forecast the size of moves and not their direction. Options are priced on expected
+size, so this is where a gauge could have an edge. Deribit's DVOL index is the options market's own estimate of
+Bitcoin's and Ether's volatility over the next 30 days.
+
+Our estimate is a simple model of the next 30 days' volatility. Its inputs are the past day, week and
+month of volatility, open interest and funding. It relearns every half-year from outcomes already known.
+
+| # | Signal | Compared with |
+|---|---|---|
+| 11 | **Sell expensive options.** On days when DVOL is more than 2 points above our estimate, sell 30 days of volatility. Otherwise do nothing. | Zero, and the average gain of selling every day |
+| 12 | **Trade both ways.** As above, and also buy volatility when DVOL is more than 2 points below our estimate. | The same |
+
+The gain is that of a 30-day variance swap in volatility points, `(DVOL² - realised²) / (2 × DVOL)`, less 2
+points in costs. That is an approximation: a real trade needs many options and daily hedging.
+
+With twelve ideas tried, the pass mark is 99.6% confidence against **both** comparisons, using resampled
+quarters because 30-day trades overlap. The two-thirds-of-years rule is unchanged. Selling volatility earns small gains and
+sometimes takes very large losses, so the worst trade is reported next to the average.

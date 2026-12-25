@@ -39,7 +39,7 @@ and we found no dependable way to profit.** The result is a risk gauge, not a tr
 
 ## What next
 
-Each new week's stock forecasts are saved in `forecasts/` before the outcome is known. After about a year
+Every update saves that week's stock forecasts in `forecasts/` before the outcome is known. After about a year of regular updates
 they give a fresh, fair test. Borrowing fees or options data are the most promising additions, but
 neither is free.
 

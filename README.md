@@ -87,7 +87,7 @@ the SEC and Yahoo, and is stored in `data/`, which is not committed.
 - `squeeze/trading.py`: trading rules, costs and profit
 - `squeeze/evaluate.py`: scores and uncertainty ranges
 - `squeeze/stocks.py`, `stock_model.py`, `stock_trading.py`: the same steps for US stocks
-- `forecasts/`: each new week's stock forecasts, saved before the outcome is known
+- `forecasts/`: stock forecasts from each update, saved before the outcome is known
 - `scripts/`: experiments, with their output in `results/`
 
 ## Ground rules

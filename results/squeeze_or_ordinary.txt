@@ -1,0 +1,18 @@
+AUC on 2024 with 95% range; 0.5 is a coin toss
+
+closes positions? (up moves)  trained on 378, scored on 150 (10 yes)
+  price     0.68 [0.52, 0.83]
+  pressure  0.67 [0.43, 0.85]
+  both      0.79 [0.66, 0.90]
+closes positions? (down moves)  trained on 385, scored on 168 (35 yes)
+  price     0.53 [0.37, 0.65]
+  pressure  0.67 [0.58, 0.76]
+  both      0.57 [0.43, 0.66]
+goes up? (squeezes only)  trained on 170, scored on 45 (10 yes)
+  price     0.58 [0.37, 0.78]
+  pressure  0.65 [0.42, 0.81]
+  both      0.65 [0.45, 0.83]
+goes up? (all large moves)  trained on 763, scored on 318 (150 yes)
+  price     0.69 [0.62, 0.76]
+  pressure  0.55 [0.48, 0.62]
+  both      0.70 [0.63, 0.77]

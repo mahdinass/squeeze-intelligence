@@ -1,0 +1,22 @@
+[project]
+name = "squeeze-intelligence"
+version = "0.1.0"
+description = "Market regime and squeeze forecasting research on crypto perpetual futures"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas>=2.2", "pyarrow", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["squeeze"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

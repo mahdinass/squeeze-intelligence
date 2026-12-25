@@ -1,0 +1,469 @@
+forecast,score,value,low,high,event,direction,horizon,model,base_rate,hours
+average,skill,0.0,0.0,0.0,squeeze,short,1,logistic,0.0027,24464
+average,auc,0.5381,0.4784,0.5976,squeeze,short,1,logistic,0.0027,24464
+average,lift,0.8957,0.0,2.7857,squeeze,short,1,logistic,0.0027,24464
+price,skill,-0.1995,-1.941,1.0589,squeeze,short,1,logistic,0.0027,24464
+price,auc,0.7946,0.7149,0.8555,squeeze,short,1,logistic,0.0027,24464
+price,lift,6.8668,3.7759,9.0034,squeeze,short,1,logistic,0.0027,24464
+price+pressure,skill,-0.8365,-3.3291,0.3727,squeeze,short,1,logistic,0.0027,24464
+price+pressure,auc,0.7849,0.7079,0.8487,squeeze,short,1,logistic,0.0027,24464
+price+pressure,lift,5.9711,3.2898,8.1993,squeeze,short,1,logistic,0.0027,24464
+price,skill_gain,-0.1995,-1.941,1.0589,squeeze,short,1,logistic,0.0027,24464
+price,auc_gain,0.2566,0.1849,0.3235,squeeze,short,1,logistic,0.0027,24464
+price+pressure,skill_gain,-0.637,-1.761,0.3185,squeeze,short,1,logistic,0.0027,24464
+price+pressure,auc_gain,-0.0097,-0.0331,0.0105,squeeze,short,1,logistic,0.0027,24464
+average,skill,0.0,0.0,0.0,squeeze,short,1,trees,0.0027,24464
+average,auc,0.5381,0.4784,0.5976,squeeze,short,1,trees,0.0027,24464
+average,lift,0.8957,0.0,2.7857,squeeze,short,1,trees,0.0027,24464
+price,skill,0.9745,-0.1297,2.0468,squeeze,short,1,trees,0.0027,24464
+price,auc,0.8326,0.7562,0.8949,squeeze,short,1,trees,0.0027,24464
+price,lift,8.061,5.3516,10.9458,squeeze,short,1,trees,0.0027,24464
+price+pressure,skill,1.0619,0.1644,1.8976,squeeze,short,1,trees,0.0027,24464
+price+pressure,auc,0.8419,0.7787,0.8976,squeeze,short,1,trees,0.0027,24464
+price+pressure,lift,9.2552,6.2404,11.6037,squeeze,short,1,trees,0.0027,24464
+price,skill_gain,0.9745,-0.1297,2.0468,squeeze,short,1,trees,0.0027,24464
+price,auc_gain,0.2945,0.2242,0.3672,squeeze,short,1,trees,0.0027,24464
+price+pressure,skill_gain,0.0873,-0.4051,0.6431,squeeze,short,1,trees,0.0027,24464
+price+pressure,auc_gain,0.0093,-0.0162,0.0364,squeeze,short,1,trees,0.0027,24464
+average,skill,0.0,0.0,0.0,squeeze,short,4,logistic,0.011,24455
+average,auc,0.5384,0.4798,0.6009,squeeze,short,4,logistic,0.011,24455
+average,lift,0.8961,0.0,2.7816,squeeze,short,4,logistic,0.011,24455
+price,skill,2.763,-1.1891,7.1202,squeeze,short,4,logistic,0.011,24455
+price,auc,0.7747,0.698,0.8417,squeeze,short,4,logistic,0.011,24455
+price,lift,5.6005,3.5018,7.6285,squeeze,short,4,logistic,0.011,24455
+price+pressure,skill,1.9528,-0.6963,4.5617,squeeze,short,4,logistic,0.011,24455
+price+pressure,auc,0.7779,0.7017,0.8411,squeeze,short,4,logistic,0.011,24455
+price+pressure,lift,5.3018,3.2321,7.2068,squeeze,short,4,logistic,0.011,24455
+price,skill_gain,2.763,-1.1891,7.1202,squeeze,short,4,logistic,0.011,24455
+price,auc_gain,0.2363,0.1702,0.2994,squeeze,short,4,logistic,0.011,24455
+price+pressure,skill_gain,-0.8102,-2.858,1.0309,squeeze,short,4,logistic,0.011,24455
+price+pressure,auc_gain,0.0032,-0.0201,0.0245,squeeze,short,4,logistic,0.011,24455
+average,skill,0.0,0.0,0.0,squeeze,short,4,trees,0.011,24455
+average,auc,0.5384,0.4798,0.6009,squeeze,short,4,trees,0.011,24455
+average,lift,0.8961,0.0,2.7816,squeeze,short,4,trees,0.011,24455
+price,skill,1.9485,-1.6962,5.0882,squeeze,short,4,trees,0.011,24455
+price,auc,0.78,0.7079,0.8453,squeeze,short,4,trees,0.011,24455
+price,lift,5.3018,3.3589,7.1111,squeeze,short,4,trees,0.011,24455
+price+pressure,skill,1.4165,-1.1312,3.5422,squeeze,short,4,trees,0.011,24455
+price+pressure,auc,0.787,0.7229,0.8465,squeeze,short,4,trees,0.011,24455
+price+pressure,lift,5.1524,2.8842,7.4527,squeeze,short,4,trees,0.011,24455
+price,skill_gain,1.9485,-1.6962,5.0882,squeeze,short,4,trees,0.011,24455
+price,auc_gain,0.2416,0.1696,0.3076,squeeze,short,4,trees,0.011,24455
+price+pressure,skill_gain,-0.532,-1.7889,1.0333,squeeze,short,4,trees,0.011,24455
+price+pressure,auc_gain,0.007,-0.0178,0.0344,squeeze,short,4,trees,0.011,24455
+average,skill,0.0,0.0,0.0,squeeze,short,24,logistic,0.0638,24395
+average,auc,0.5425,0.4863,0.6078,squeeze,short,24,logistic,0.0638,24395
+average,lift,0.9254,0.0,2.5484,squeeze,short,24,logistic,0.0638,24395
+price,skill,8.1245,2.275,14.7738,squeeze,short,24,logistic,0.0638,24395
+price,auc,0.7414,0.6631,0.8106,squeeze,short,24,logistic,0.0638,24395
+price,lift,4.3701,2.5659,6.4793,squeeze,short,24,logistic,0.0638,24395
+price+pressure,skill,8.3975,3.7383,14.281,squeeze,short,24,logistic,0.0638,24395
+price+pressure,auc,0.7445,0.6684,0.8161,squeeze,short,24,logistic,0.0638,24395
+price+pressure,lift,4.1387,2.4904,6.1171,squeeze,short,24,logistic,0.0638,24395
+price,skill_gain,8.1245,2.275,14.7738,squeeze,short,24,logistic,0.0638,24395
+price,auc_gain,0.1989,0.1432,0.2486,squeeze,short,24,logistic,0.0638,24395
+price+pressure,skill_gain,0.273,-1.6638,3.1857,squeeze,short,24,logistic,0.0638,24395
+price+pressure,auc_gain,0.0031,-0.031,0.0357,squeeze,short,24,logistic,0.0638,24395
+average,skill,0.0,0.0,0.0,squeeze,short,24,trees,0.0638,24395
+average,auc,0.5425,0.4863,0.6078,squeeze,short,24,trees,0.0638,24395
+average,lift,0.9254,0.0,2.5484,squeeze,short,24,trees,0.0638,24395
+price,skill,7.3673,1.4299,13.3107,squeeze,short,24,trees,0.0638,24395
+price,auc,0.7233,0.6402,0.7941,squeeze,short,24,trees,0.0638,24395
+price,lift,4.5243,2.7801,6.8928,squeeze,short,24,trees,0.0638,24395
+price+pressure,skill,7.9567,3.7894,12.5773,squeeze,short,24,trees,0.0638,24395
+price+pressure,auc,0.738,0.6539,0.8084,squeeze,short,24,trees,0.0638,24395
+price+pressure,lift,4.4472,2.7983,6.5473,squeeze,short,24,trees,0.0638,24395
+price,skill_gain,7.3673,1.4299,13.3107,squeeze,short,24,trees,0.0638,24395
+price,auc_gain,0.1809,0.1128,0.2435,squeeze,short,24,trees,0.0638,24395
+price+pressure,skill_gain,0.5895,-1.6841,3.7252,squeeze,short,24,trees,0.0638,24395
+price+pressure,auc_gain,0.0147,-0.0246,0.0548,squeeze,short,24,trees,0.0638,24395
+average,skill,0.0,0.0,0.0,squeeze,long,1,logistic,0.0052,23051
+average,auc,0.5001,0.4595,0.5429,squeeze,long,1,logistic,0.0052,23051
+average,lift,1.3229,0.4833,2.2596,squeeze,long,1,logistic,0.0052,23051
+price,skill,0.9326,0.4236,1.3973,squeeze,long,1,logistic,0.0052,23051
+price,auc,0.7674,0.7021,0.8206,squeeze,long,1,logistic,0.0052,23051
+price,lift,5.7879,3.8898,7.5794,squeeze,long,1,logistic,0.0052,23051
+price+pressure,skill,0.8373,0.1831,1.5018,squeeze,long,1,logistic,0.0052,23051
+price+pressure,auc,0.7731,0.7077,0.8262,squeeze,long,1,logistic,0.0052,23051
+price+pressure,lift,5.6225,3.8896,7.4532,squeeze,long,1,logistic,0.0052,23051
+price,skill_gain,0.9326,0.4236,1.3973,squeeze,long,1,logistic,0.0052,23051
+price,auc_gain,0.2673,0.195,0.3326,squeeze,long,1,logistic,0.0052,23051
+price+pressure,skill_gain,-0.0953,-0.3214,0.123,squeeze,long,1,logistic,0.0052,23051
+price+pressure,auc_gain,0.0057,-0.0032,0.0157,squeeze,long,1,logistic,0.0052,23051
+average,skill,0.0,0.0,0.0,squeeze,long,1,trees,0.0052,23051
+average,auc,0.5001,0.4595,0.5429,squeeze,long,1,trees,0.0052,23051
+average,lift,1.3229,0.4833,2.2596,squeeze,long,1,trees,0.0052,23051
+price,skill,0.9105,0.504,1.285,squeeze,long,1,trees,0.0052,23051
+price,auc,0.7756,0.7303,0.822,squeeze,long,1,trees,0.0052,23051
+price,lift,5.6225,4.2193,7.5714,squeeze,long,1,trees,0.0052,23051
+price+pressure,skill,0.8952,0.5154,1.2248,squeeze,long,1,trees,0.0052,23051
+price+pressure,auc,0.7794,0.7346,0.8239,squeeze,long,1,trees,0.0052,23051
+price+pressure,lift,6.4494,4.8173,7.9362,squeeze,long,1,trees,0.0052,23051
+price,skill_gain,0.9105,0.504,1.285,squeeze,long,1,trees,0.0052,23051
+price,auc_gain,0.2755,0.2083,0.341,squeeze,long,1,trees,0.0052,23051
+price+pressure,skill_gain,-0.0153,-0.144,0.1112,squeeze,long,1,trees,0.0052,23051
+price+pressure,auc_gain,0.0037,-0.0056,0.0136,squeeze,long,1,trees,0.0052,23051
+average,skill,0.0,0.0,0.0,squeeze,long,4,logistic,0.0207,23044
+average,auc,0.5001,0.459,0.5435,squeeze,long,4,logistic,0.0207,23044
+average,lift,1.3448,0.478,2.266,squeeze,long,4,logistic,0.0207,23044
+price,skill,1.5981,0.7459,2.498,squeeze,long,4,logistic,0.0207,23044
+price,auc,0.7107,0.6576,0.7629,squeeze,long,4,logistic,0.0207,23044
+price,lift,3.6561,2.6199,4.7509,squeeze,long,4,logistic,0.0207,23044
+price+pressure,skill,1.0022,-0.4907,2.3926,squeeze,long,4,logistic,0.0207,23044
+price+pressure,auc,0.7219,0.6763,0.7686,squeeze,long,4,logistic,0.0207,23044
+price+pressure,lift,3.9082,2.8485,5.0046,squeeze,long,4,logistic,0.0207,23044
+price,skill_gain,1.5981,0.7459,2.498,squeeze,long,4,logistic,0.0207,23044
+price,auc_gain,0.2106,0.1484,0.2716,squeeze,long,4,logistic,0.0207,23044
+price+pressure,skill_gain,-0.5959,-1.4899,0.0869,squeeze,long,4,logistic,0.0207,23044
+price+pressure,auc_gain,0.0112,0.0011,0.0238,squeeze,long,4,logistic,0.0207,23044
+average,skill,0.0,0.0,0.0,squeeze,long,4,trees,0.0207,23044
+average,auc,0.5001,0.459,0.5435,squeeze,long,4,trees,0.0207,23044
+average,lift,1.3448,0.478,2.266,squeeze,long,4,trees,0.0207,23044
+price,skill,1.7385,0.5257,2.9213,squeeze,long,4,trees,0.0207,23044
+price,auc,0.7072,0.6524,0.7582,squeeze,long,4,trees,0.0207,23044
+price,lift,3.6561,2.5142,4.8305,squeeze,long,4,trees,0.0207,23044
+price+pressure,skill,1.2008,-0.1966,2.4633,squeeze,long,4,trees,0.0207,23044
+price+pressure,auc,0.7164,0.6712,0.7672,squeeze,long,4,trees,0.0207,23044
+price+pressure,lift,3.7822,2.7589,4.8054,squeeze,long,4,trees,0.0207,23044
+price,skill_gain,1.7385,0.5257,2.9213,squeeze,long,4,trees,0.0207,23044
+price,auc_gain,0.2071,0.1348,0.2695,squeeze,long,4,trees,0.0207,23044
+price+pressure,skill_gain,-0.5377,-1.2136,0.0201,squeeze,long,4,trees,0.0207,23044
+price+pressure,auc_gain,0.0092,-0.011,0.031,squeeze,long,4,trees,0.0207,23044
+average,skill,0.0,0.0,0.0,squeeze,long,24,logistic,0.1181,23004
+average,auc,0.5079,0.4658,0.553,squeeze,long,24,logistic,0.1181,23004
+average,lift,1.3331,0.5236,2.1757,squeeze,long,24,logistic,0.1181,23004
+price,skill,1.9756,-1.036,5.0195,squeeze,long,24,logistic,0.1181,23004
+price,auc,0.6046,0.5308,0.6633,squeeze,long,24,logistic,0.1181,23004
+price,lift,2.3495,1.5937,3.3413,squeeze,long,24,logistic,0.1181,23004
+price+pressure,skill,0.0114,-4.6412,4.417,squeeze,long,24,logistic,0.1181,23004
+price+pressure,auc,0.6074,0.5338,0.6691,squeeze,long,24,logistic,0.1181,23004
+price+pressure,lift,2.3495,1.4747,3.2837,squeeze,long,24,logistic,0.1181,23004
+price,skill_gain,1.9756,-1.036,5.0195,squeeze,long,24,logistic,0.1181,23004
+price,auc_gain,0.0967,0.02,0.1697,squeeze,long,24,logistic,0.1181,23004
+price+pressure,skill_gain,-1.9642,-4.0399,-0.151,squeeze,long,24,logistic,0.1181,23004
+price+pressure,auc_gain,0.0028,-0.0118,0.0197,squeeze,long,24,logistic,0.1181,23004
+average,skill,0.0,0.0,0.0,squeeze,long,24,trees,0.1181,23004
+average,auc,0.5079,0.4658,0.553,squeeze,long,24,trees,0.1181,23004
+average,lift,1.3331,0.5236,2.1757,squeeze,long,24,trees,0.1181,23004
+price,skill,0.2608,-3.4641,3.7499,squeeze,long,24,trees,0.1181,23004
+price,auc,0.569,0.4983,0.6294,squeeze,long,24,trees,0.1181,23004
+price,lift,2.3642,1.4073,3.4169,squeeze,long,24,trees,0.1181,23004
+price+pressure,skill,-0.6943,-4.7429,2.9687,squeeze,long,24,trees,0.1181,23004
+price+pressure,auc,0.579,0.5136,0.6325,squeeze,long,24,trees,0.1181,23004
+price+pressure,lift,2.1359,1.211,2.9397,squeeze,long,24,trees,0.1181,23004
+price,skill_gain,0.2608,-3.4641,3.7499,squeeze,long,24,trees,0.1181,23004
+price,auc_gain,0.061,-0.0189,0.1376,squeeze,long,24,trees,0.1181,23004
+price+pressure,skill_gain,-0.9551,-2.6131,0.432,squeeze,long,24,trees,0.1181,23004
+price+pressure,auc_gain,0.01,-0.0169,0.0382,squeeze,long,24,trees,0.1181,23004
+average,skill,0.0,0.0,0.0,strict squeeze,short,1,logistic,0.0009,25684
+average,auc,0.5775,0.4291,0.7054,strict squeeze,short,1,logistic,0.0009,25684
+average,lift,0.9092,0.0,4.0023,strict squeeze,short,1,logistic,0.0009,25684
+price,skill,-1.8221,-4.3194,-0.3463,strict squeeze,short,1,logistic,0.0009,25684
+price,auc,0.7849,0.6885,0.867,strict squeeze,short,1,logistic,0.0009,25684
+price,lift,6.3646,2.6972,10.0049,strict squeeze,short,1,logistic,0.0009,25684
+price+pressure,skill,-3.7348,-12.646,-0.0492,strict squeeze,short,1,logistic,0.0009,25684
+price+pressure,auc,0.8041,0.7175,0.8788,strict squeeze,short,1,logistic,0.0009,25684
+price+pressure,lift,7.2739,3.3901,11.8351,strict squeeze,short,1,logistic,0.0009,25684
+price,skill_gain,-1.8221,-4.3194,-0.3463,strict squeeze,short,1,logistic,0.0009,25684
+price,auc_gain,0.2074,0.1089,0.3148,strict squeeze,short,1,logistic,0.0009,25684
+price+pressure,skill_gain,-1.9128,-8.8929,1.414,strict squeeze,short,1,logistic,0.0009,25684
+price+pressure,auc_gain,0.0192,-0.0252,0.0647,strict squeeze,short,1,logistic,0.0009,25684
+average,skill,0.0,0.0,0.0,strict squeeze,short,1,trees,0.0009,25684
+average,auc,0.5775,0.4291,0.7054,strict squeeze,short,1,trees,0.0009,25684
+average,lift,0.9092,0.0,4.0023,strict squeeze,short,1,trees,0.0009,25684
+price,skill,-0.1965,-1.0452,0.4101,strict squeeze,short,1,trees,0.0009,25684
+price,auc,0.7572,0.6614,0.8549,strict squeeze,short,1,trees,0.0009,25684
+price,lift,6.3646,2.3544,10.4913,strict squeeze,short,1,trees,0.0009,25684
+price+pressure,skill,-0.0602,-1.2741,0.9467,strict squeeze,short,1,trees,0.0009,25684
+price+pressure,auc,0.7071,0.5969,0.8082,strict squeeze,short,1,trees,0.0009,25684
+price+pressure,lift,4.5462,0.9304,7.7834,strict squeeze,short,1,trees,0.0009,25684
+price,skill_gain,-0.1965,-1.0452,0.4101,strict squeeze,short,1,trees,0.0009,25684
+price,auc_gain,0.1797,0.0399,0.3205,strict squeeze,short,1,trees,0.0009,25684
+price+pressure,skill_gain,0.1363,-0.508,0.9237,strict squeeze,short,1,trees,0.0009,25684
+price+pressure,auc_gain,-0.0501,-0.1108,0.0072,strict squeeze,short,1,trees,0.0009,25684
+average,skill,0.0,0.0,0.0,strict squeeze,short,4,logistic,0.0034,25675
+average,auc,0.5777,0.4418,0.7116,strict squeeze,short,4,logistic,0.0034,25675
+average,lift,0.9096,0.0,4.0779,strict squeeze,short,4,logistic,0.0034,25675
+price,skill,-2.9548,-7.1946,-0.5264,strict squeeze,short,4,logistic,0.0034,25675
+price,auc,0.7732,0.6755,0.86,strict squeeze,short,4,logistic,0.0034,25675
+price,lift,5.4577,2.6752,8.8776,strict squeeze,short,4,logistic,0.0034,25675
+price+pressure,skill,-1.131,-4.1178,0.8494,strict squeeze,short,4,logistic,0.0034,25675
+price+pressure,auc,0.8178,0.7478,0.8817,strict squeeze,short,4,logistic,0.0034,25675
+price+pressure,lift,5.2303,2.5223,8.7813,strict squeeze,short,4,logistic,0.0034,25675
+price,skill_gain,-2.9548,-7.1946,-0.5264,strict squeeze,short,4,logistic,0.0034,25675
+price,auc_gain,0.1955,0.0895,0.2996,strict squeeze,short,4,logistic,0.0034,25675
+price+pressure,skill_gain,1.8238,-0.8897,5.1546,strict squeeze,short,4,logistic,0.0034,25675
+price+pressure,auc_gain,0.0446,-0.0029,0.0961,strict squeeze,short,4,logistic,0.0034,25675
+average,skill,0.0,0.0,0.0,strict squeeze,short,4,trees,0.0034,25675
+average,auc,0.5777,0.4418,0.7116,strict squeeze,short,4,trees,0.0034,25675
+average,lift,0.9096,0.0,4.0779,strict squeeze,short,4,trees,0.0034,25675
+price,skill,-0.802,-3.2024,1.0203,strict squeeze,short,4,trees,0.0034,25675
+price,auc,0.781,0.6974,0.86,strict squeeze,short,4,trees,0.0034,25675
+price,lift,4.5481,1.8554,7.368,strict squeeze,short,4,trees,0.0034,25675
+price+pressure,skill,-0.1733,-3.4324,3.0709,strict squeeze,short,4,trees,0.0034,25675
+price+pressure,auc,0.7762,0.6899,0.8564,strict squeeze,short,4,trees,0.0034,25675
+price+pressure,lift,6.14,2.8046,10.3177,strict squeeze,short,4,trees,0.0034,25675
+price,skill_gain,-0.802,-3.2024,1.0203,strict squeeze,short,4,trees,0.0034,25675
+price,auc_gain,0.2032,0.0792,0.3204,strict squeeze,short,4,trees,0.0034,25675
+price+pressure,skill_gain,0.6287,-1.3653,3.0679,strict squeeze,short,4,trees,0.0034,25675
+price+pressure,auc_gain,-0.0048,-0.0554,0.0458,strict squeeze,short,4,trees,0.0034,25675
+average,skill,0.0,0.0,0.0,strict squeeze,short,24,logistic,0.0206,25615
+average,auc,0.5791,0.4601,0.7021,strict squeeze,short,24,logistic,0.0206,25615
+average,lift,0.9096,0.0,4.1491,strict squeeze,short,24,logistic,0.0206,25615
+price,skill,1.137,-2.9994,5.3344,strict squeeze,short,24,logistic,0.0206,25615
+price,auc,0.7797,0.6851,0.8579,strict squeeze,short,24,logistic,0.0206,25615
+price,lift,4.2449,2.2431,6.8663,strict squeeze,short,24,logistic,0.0206,25615
+price+pressure,skill,7.3103,4.1325,12.8956,strict squeeze,short,24,logistic,0.0206,25615
+price+pressure,auc,0.8375,0.7743,0.8975,strict squeeze,short,24,logistic,0.0206,25615
+price+pressure,lift,4.6618,2.8031,7.3495,strict squeeze,short,24,logistic,0.0206,25615
+price,skill_gain,1.137,-2.9994,5.3344,strict squeeze,short,24,logistic,0.0206,25615
+price,auc_gain,0.2006,0.1007,0.2874,strict squeeze,short,24,logistic,0.0206,25615
+price+pressure,skill_gain,6.1732,2.7553,11.3744,strict squeeze,short,24,logistic,0.0206,25615
+price+pressure,auc_gain,0.0578,-0.0008,0.1235,strict squeeze,short,24,logistic,0.0206,25615
+average,skill,0.0,0.0,0.0,strict squeeze,short,24,trees,0.0206,25615
+average,auc,0.5791,0.4601,0.7021,strict squeeze,short,24,trees,0.0206,25615
+average,lift,0.9096,0.0,4.1491,strict squeeze,short,24,trees,0.0206,25615
+price,skill,1.2227,-2.775,4.8379,strict squeeze,short,24,trees,0.0206,25615
+price,auc,0.7858,0.7062,0.8599,strict squeeze,short,24,trees,0.0206,25615
+price,lift,4.207,0.8339,7.3246,strict squeeze,short,24,trees,0.0206,25615
+price+pressure,skill,4.4481,-0.0193,9.209,strict squeeze,short,24,trees,0.0206,25615
+price+pressure,auc,0.8042,0.7214,0.8758,strict squeeze,short,24,trees,0.0206,25615
+price+pressure,lift,4.3586,1.7536,7.2817,strict squeeze,short,24,trees,0.0206,25615
+price,skill_gain,1.2227,-2.775,4.8379,strict squeeze,short,24,trees,0.0206,25615
+price,auc_gain,0.2067,0.0965,0.3099,strict squeeze,short,24,trees,0.0206,25615
+price+pressure,skill_gain,3.2254,-0.6658,8.8701,strict squeeze,short,24,trees,0.0206,25615
+price+pressure,auc_gain,0.0184,-0.0532,0.0911,strict squeeze,short,24,trees,0.0206,25615
+average,skill,0.0,0.0,0.0,strict squeeze,long,1,logistic,0.0036,24017
+average,auc,0.4361,0.3877,0.4855,strict squeeze,long,1,logistic,0.0036,24017
+average,lift,1.1636,0.2224,2.389,strict squeeze,long,1,logistic,0.0036,24017
+price,skill,0.2981,0.0183,0.5317,strict squeeze,long,1,logistic,0.0036,24017
+price,auc,0.7008,0.6269,0.7656,strict squeeze,long,1,logistic,0.0036,24017
+price,lift,4.8872,3.2568,6.6682,strict squeeze,long,1,logistic,0.0036,24017
+price+pressure,skill,0.2845,-0.0471,0.5876,strict squeeze,long,1,logistic,0.0036,24017
+price+pressure,auc,0.7273,0.6609,0.7815,strict squeeze,long,1,logistic,0.0036,24017
+price+pressure,lift,4.8872,2.9951,6.7793,strict squeeze,long,1,logistic,0.0036,24017
+price,skill_gain,0.2981,0.0183,0.5317,strict squeeze,long,1,logistic,0.0036,24017
+price,auc_gain,0.2647,0.1812,0.3374,strict squeeze,long,1,logistic,0.0036,24017
+price+pressure,skill_gain,-0.0136,-0.1819,0.1228,strict squeeze,long,1,logistic,0.0036,24017
+price+pressure,auc_gain,0.0264,0.0044,0.0505,strict squeeze,long,1,logistic,0.0036,24017
+average,skill,0.0,0.0,0.0,strict squeeze,long,1,trees,0.0036,24017
+average,auc,0.4361,0.3877,0.4855,strict squeeze,long,1,trees,0.0036,24017
+average,lift,1.1636,0.2224,2.389,strict squeeze,long,1,trees,0.0036,24017
+price,skill,0.3096,0.0212,0.5692,strict squeeze,long,1,trees,0.0036,24017
+price,auc,0.7346,0.6799,0.7916,strict squeeze,long,1,trees,0.0036,24017
+price,lift,3.7236,2.0435,5.3151,strict squeeze,long,1,trees,0.0036,24017
+price+pressure,skill,0.4401,0.1924,0.7093,strict squeeze,long,1,trees,0.0036,24017
+price+pressure,auc,0.7534,0.6991,0.8081,strict squeeze,long,1,trees,0.0036,24017
+price+pressure,lift,5.1199,3.2226,7.0474,strict squeeze,long,1,trees,0.0036,24017
+price,skill_gain,0.3096,0.0212,0.5692,strict squeeze,long,1,trees,0.0036,24017
+price,auc_gain,0.2985,0.2202,0.375,strict squeeze,long,1,trees,0.0036,24017
+price+pressure,skill_gain,0.1304,-0.0245,0.2705,strict squeeze,long,1,trees,0.0036,24017
+price+pressure,auc_gain,0.0188,-0.0032,0.0383,strict squeeze,long,1,trees,0.0036,24017
+average,skill,0.0,0.0,0.0,strict squeeze,long,4,logistic,0.0141,24008
+average,auc,0.4374,0.3904,0.487,strict squeeze,long,4,logistic,0.0141,24008
+average,lift,1.1838,0.2158,2.3846,strict squeeze,long,4,logistic,0.0141,24008
+price,skill,0.6944,-0.1721,1.5508,strict squeeze,long,4,logistic,0.0141,24008
+price,auc,0.6485,0.584,0.7122,strict squeeze,long,4,logistic,0.0141,24008
+price,lift,3.4923,2.1688,5.0224,strict squeeze,long,4,logistic,0.0141,24008
+price+pressure,skill,0.5714,-0.7047,1.8169,strict squeeze,long,4,logistic,0.0141,24008
+price+pressure,auc,0.6777,0.624,0.7317,strict squeeze,long,4,logistic,0.0141,24008
+price+pressure,lift,3.3739,2.1094,4.7468,strict squeeze,long,4,logistic,0.0141,24008
+price,skill_gain,0.6944,-0.1721,1.5508,strict squeeze,long,4,logistic,0.0141,24008
+price,auc_gain,0.211,0.1416,0.2784,strict squeeze,long,4,logistic,0.0141,24008
+price+pressure,skill_gain,-0.123,-0.8906,0.4586,strict squeeze,long,4,logistic,0.0141,24008
+price+pressure,auc_gain,0.0292,0.01,0.0489,strict squeeze,long,4,logistic,0.0141,24008
+average,skill,0.0,0.0,0.0,strict squeeze,long,4,trees,0.0141,24008
+average,auc,0.4374,0.3904,0.487,strict squeeze,long,4,trees,0.0141,24008
+average,lift,1.1838,0.2158,2.3846,strict squeeze,long,4,trees,0.0141,24008
+price,skill,0.1831,-0.6415,0.9294,strict squeeze,long,4,trees,0.0141,24008
+price,auc,0.651,0.5839,0.7101,strict squeeze,long,4,trees,0.0141,24008
+price,lift,2.2493,1.2922,3.5546,strict squeeze,long,4,trees,0.0141,24008
+price+pressure,skill,0.714,-0.0912,1.4221,strict squeeze,long,4,trees,0.0141,24008
+price+pressure,auc,0.7006,0.6409,0.7545,strict squeeze,long,4,trees,0.0141,24008
+price+pressure,lift,2.9004,1.7318,3.9369,strict squeeze,long,4,trees,0.0141,24008
+price,skill_gain,0.1831,-0.6415,0.9294,strict squeeze,long,4,trees,0.0141,24008
+price,auc_gain,0.2135,0.1266,0.288,strict squeeze,long,4,trees,0.0141,24008
+price+pressure,skill_gain,0.5309,0.0004,1.0139,strict squeeze,long,4,trees,0.0141,24008
+price+pressure,auc_gain,0.0496,0.0158,0.082,strict squeeze,long,4,trees,0.0141,24008
+average,skill,0.0,0.0,0.0,strict squeeze,long,24,logistic,0.0828,23948
+average,auc,0.4425,0.3905,0.5019,strict squeeze,long,24,logistic,0.0828,23948
+average,lift,0.4843,0.0,1.4152,strict squeeze,long,24,logistic,0.0828,23948
+price,skill,0.0481,-2.0747,2.0209,strict squeeze,long,24,logistic,0.0828,23948
+price,auc,0.5412,0.4596,0.6061,strict squeeze,long,24,logistic,0.0828,23948
+price,lift,1.7959,0.9502,2.5878,strict squeeze,long,24,logistic,0.0828,23948
+price+pressure,skill,-0.9067,-4.1984,2.4091,strict squeeze,long,24,logistic,0.0828,23948
+price+pressure,auc,0.5678,0.4954,0.6334,strict squeeze,long,24,logistic,0.0828,23948
+price+pressure,lift,2.0178,1.1287,3.0234,strict squeeze,long,24,logistic,0.0828,23948
+price,skill_gain,0.0481,-2.0747,2.0209,strict squeeze,long,24,logistic,0.0828,23948
+price,auc_gain,0.0987,0.0016,0.1844,strict squeeze,long,24,logistic,0.0828,23948
+price+pressure,skill_gain,-0.9548,-2.8068,0.5884,strict squeeze,long,24,logistic,0.0828,23948
+price+pressure,auc_gain,0.0266,0.0065,0.0455,strict squeeze,long,24,logistic,0.0828,23948
+average,skill,0.0,0.0,0.0,strict squeeze,long,24,trees,0.0828,23948
+average,auc,0.4425,0.3905,0.5019,strict squeeze,long,24,trees,0.0828,23948
+average,lift,0.4843,0.0,1.4152,strict squeeze,long,24,trees,0.0828,23948
+price,skill,-1.7748,-4.7463,0.8857,strict squeeze,long,24,trees,0.0828,23948
+price,auc,0.5253,0.4435,0.581,strict squeeze,long,24,trees,0.0828,23948
+price,lift,1.1804,0.4542,2.0437,strict squeeze,long,24,trees,0.0828,23948
+price+pressure,skill,-2.055,-5.0881,0.4989,strict squeeze,long,24,trees,0.0828,23948
+price+pressure,auc,0.5422,0.4671,0.6004,strict squeeze,long,24,trees,0.0828,23948
+price+pressure,lift,1.251,0.735,1.8094,strict squeeze,long,24,trees,0.0828,23948
+price,skill_gain,-1.7748,-4.7463,0.8857,strict squeeze,long,24,trees,0.0828,23948
+price,auc_gain,0.0828,-0.0114,0.162,strict squeeze,long,24,trees,0.0828,23948
+price+pressure,skill_gain,-0.2802,-1.8694,1.3687,strict squeeze,long,24,trees,0.0828,23948
+price+pressure,auc_gain,0.0169,-0.0196,0.0547,strict squeeze,long,24,trees,0.0828,23948
+average,skill,0.0,0.0,0.0,any large move,short,1,logistic,0.0183,15539
+average,auc,0.517,0.4894,0.5419,any large move,short,1,logistic,0.0183,15539
+average,lift,1.1242,0.6825,1.6626,any large move,short,1,logistic,0.0183,15539
+price,skill,1.3716,0.7898,1.9777,any large move,short,1,logistic,0.0183,15539
+price,auc,0.7482,0.7132,0.784,any large move,short,1,logistic,0.0183,15539
+price,lift,4.0752,3.0389,5.0774,any large move,short,1,logistic,0.0183,15539
+price+pressure,skill,1.2153,0.4775,1.8974,any large move,short,1,logistic,0.0183,15539
+price+pressure,auc,0.7386,0.7031,0.774,any large move,short,1,logistic,0.0183,15539
+price+pressure,lift,3.7941,2.9569,4.8466,any large move,short,1,logistic,0.0183,15539
+price,skill_gain,1.3716,0.7898,1.9777,any large move,short,1,logistic,0.0183,15539
+price,auc_gain,0.2312,0.197,0.2634,any large move,short,1,logistic,0.0183,15539
+price+pressure,skill_gain,-0.1563,-0.4912,0.0757,any large move,short,1,logistic,0.0183,15539
+price+pressure,auc_gain,-0.0095,-0.0188,-0.0003,any large move,short,1,logistic,0.0183,15539
+average,skill,0.0,0.0,0.0,any large move,short,1,trees,0.0183,15539
+average,auc,0.517,0.4894,0.5419,any large move,short,1,trees,0.0183,15539
+average,lift,1.1242,0.6825,1.6626,any large move,short,1,trees,0.0183,15539
+price,skill,2.0455,1.3244,2.7497,any large move,short,1,trees,0.0183,15539
+price,auc,0.7564,0.7241,0.7894,any large move,short,1,trees,0.0183,15539
+price,lift,4.0752,2.8461,5.1262,any large move,short,1,trees,0.0183,15539
+price+pressure,skill,1.8241,1.1369,2.4849,any large move,short,1,trees,0.0183,15539
+price+pressure,auc,0.7416,0.71,0.7738,any large move,short,1,trees,0.0183,15539
+price+pressure,lift,4.1454,2.997,5.1164,any large move,short,1,trees,0.0183,15539
+price,skill_gain,2.0455,1.3244,2.7497,any large move,short,1,trees,0.0183,15539
+price,auc_gain,0.2394,0.2063,0.2702,any large move,short,1,trees,0.0183,15539
+price+pressure,skill_gain,-0.2213,-0.4333,-0.0142,any large move,short,1,trees,0.0183,15539
+price+pressure,auc_gain,-0.0148,-0.0241,-0.005,any large move,short,1,trees,0.0183,15539
+average,skill,0.0,0.0,0.0,any large move,short,4,logistic,0.0709,15530
+average,auc,0.5168,0.4893,0.5434,any large move,short,4,logistic,0.0709,15530
+average,lift,1.1633,0.7176,1.5788,any large move,short,4,logistic,0.0709,15530
+price,skill,3.7417,2.3107,5.1587,any large move,short,4,logistic,0.0709,15530
+price,auc,0.7014,0.6555,0.7423,any large move,short,4,logistic,0.0709,15530
+price,lift,3.0356,2.3452,3.8018,any large move,short,4,logistic,0.0709,15530
+price+pressure,skill,3.2136,1.7786,4.6862,any large move,short,4,logistic,0.0709,15530
+price+pressure,auc,0.6906,0.6466,0.7298,any large move,short,4,logistic,0.0709,15530
+price+pressure,lift,3.3082,2.5603,3.9259,any large move,short,4,logistic,0.0709,15530
+price,skill_gain,3.7417,2.3107,5.1587,any large move,short,4,logistic,0.0709,15530
+price,auc_gain,0.1846,0.1458,0.2245,any large move,short,4,logistic,0.0709,15530
+price+pressure,skill_gain,-0.5281,-0.9672,-0.0613,any large move,short,4,logistic,0.0709,15530
+price+pressure,auc_gain,-0.0108,-0.0217,0.0003,any large move,short,4,logistic,0.0709,15530
+average,skill,0.0,0.0,0.0,any large move,short,4,trees,0.0709,15530
+average,auc,0.5168,0.4893,0.5434,any large move,short,4,trees,0.0709,15530
+average,lift,1.1633,0.7176,1.5788,any large move,short,4,trees,0.0709,15530
+price,skill,4.8322,3.4178,6.2192,any large move,short,4,trees,0.0709,15530
+price,auc,0.7123,0.6734,0.7485,any large move,short,4,trees,0.0709,15530
+price,lift,3.7263,2.9703,4.5859,any large move,short,4,trees,0.0709,15530
+price+pressure,skill,3.9894,2.5586,5.4213,any large move,short,4,trees,0.0709,15530
+price+pressure,auc,0.6873,0.6481,0.7252,any large move,short,4,trees,0.0709,15530
+price+pressure,lift,3.3809,2.6743,4.133,any large move,short,4,trees,0.0709,15530
+price,skill_gain,4.8322,3.4178,6.2192,any large move,short,4,trees,0.0709,15530
+price,auc_gain,0.1956,0.1585,0.2347,any large move,short,4,trees,0.0709,15530
+price+pressure,skill_gain,-0.8427,-1.4733,-0.2048,any large move,short,4,trees,0.0709,15530
+price+pressure,auc_gain,-0.025,-0.0435,-0.0069,any large move,short,4,trees,0.0709,15530
+average,skill,0.0,0.0,0.0,any large move,short,24,logistic,0.3487,15506
+average,auc,0.5317,0.5031,0.5613,any large move,short,24,logistic,0.3487,15506
+average,lift,1.0805,0.6181,1.4348,any large move,short,24,logistic,0.3487,15506
+price,skill,8.1802,5.3007,11.033,any large move,short,24,logistic,0.3487,15506
+price,auc,0.6775,0.6406,0.7156,any large move,short,24,logistic,0.3487,15506
+price,lift,1.8391,1.516,2.1682,any large move,short,24,logistic,0.3487,15506
+price+pressure,skill,5.9283,2.5811,8.8706,any large move,short,24,logistic,0.3487,15506
+price+pressure,auc,0.6558,0.6135,0.693,any large move,short,24,logistic,0.3487,15506
+price+pressure,lift,1.5467,1.173,1.9727,any large move,short,24,logistic,0.3487,15506
+price,skill_gain,8.1802,5.3007,11.033,any large move,short,24,logistic,0.3487,15506
+price,auc_gain,0.1458,0.107,0.1831,any large move,short,24,logistic,0.3487,15506
+price+pressure,skill_gain,-2.2518,-3.7715,-0.6657,any large move,short,24,logistic,0.3487,15506
+price+pressure,auc_gain,-0.0217,-0.0411,-0.0002,any large move,short,24,logistic,0.3487,15506
+average,skill,0.0,0.0,0.0,any large move,short,24,trees,0.3487,15506
+average,auc,0.5317,0.5031,0.5613,any large move,short,24,trees,0.3487,15506
+average,lift,1.0805,0.6181,1.4348,any large move,short,24,trees,0.3487,15506
+price,skill,7.8536,4.3084,10.9884,any large move,short,24,trees,0.3487,15506
+price,auc,0.6703,0.6243,0.7138,any large move,short,24,trees,0.3487,15506
+price,lift,1.7355,1.3365,2.1302,any large move,short,24,trees,0.3487,15506
+price+pressure,skill,4.5305,0.7161,8.5813,any large move,short,24,trees,0.3487,15506
+price+pressure,auc,0.6254,0.577,0.6695,any large move,short,24,trees,0.3487,15506
+price+pressure,lift,1.7429,1.4177,2.0944,any large move,short,24,trees,0.3487,15506
+price,skill_gain,7.8536,4.3084,10.9884,any large move,short,24,trees,0.3487,15506
+price,auc_gain,0.1386,0.0951,0.181,any large move,short,24,trees,0.3487,15506
+price+pressure,skill_gain,-3.3232,-6.6627,-0.7705,any large move,short,24,trees,0.3487,15506
+price+pressure,auc_gain,-0.0449,-0.0819,-0.0094,any large move,short,24,trees,0.3487,15506
+average,skill,0.0,0.0,0.0,any large move,long,1,logistic,0.0184,15394
+average,auc,0.4995,0.4786,0.5196,any large move,long,1,logistic,0.0184,15394
+average,lift,0.7781,0.5105,1.387,any large move,long,1,logistic,0.0184,15394
+price,skill,1.2937,0.4278,2.1525,any large move,long,1,logistic,0.0184,15394
+price,auc,0.7344,0.6951,0.7722,any large move,long,1,logistic,0.0184,15394
+price,lift,3.466,2.5256,4.3838,any large move,long,1,logistic,0.0184,15394
+price+pressure,skill,1.0228,-0.4304,2.2792,any large move,long,1,logistic,0.0184,15394
+price+pressure,auc,0.7338,0.6928,0.7715,any large move,long,1,logistic,0.0184,15394
+price+pressure,lift,3.8905,2.9768,4.8839,any large move,long,1,logistic,0.0184,15394
+price,skill_gain,1.2937,0.4278,2.1525,any large move,long,1,logistic,0.0184,15394
+price,auc_gain,0.235,0.1891,0.2798,any large move,long,1,logistic,0.0184,15394
+price+pressure,skill_gain,-0.2709,-1.0391,0.2882,any large move,long,1,logistic,0.0184,15394
+price+pressure,auc_gain,-0.0006,-0.0065,0.0059,any large move,long,1,logistic,0.0184,15394
+average,skill,0.0,0.0,0.0,any large move,long,1,trees,0.0184,15394
+average,auc,0.4995,0.4786,0.5196,any large move,long,1,trees,0.0184,15394
+average,lift,0.7781,0.5105,1.387,any large move,long,1,trees,0.0184,15394
+price,skill,1.6098,1.0332,2.1305,any large move,long,1,trees,0.0184,15394
+price,auc,0.7441,0.7134,0.7727,any large move,long,1,trees,0.0184,15394
+price,lift,3.5368,2.6454,4.4177,any large move,long,1,trees,0.0184,15394
+price+pressure,skill,1.5599,0.9026,2.2186,any large move,long,1,trees,0.0184,15394
+price+pressure,auc,0.7402,0.7069,0.7712,any large move,long,1,trees,0.0184,15394
+price+pressure,lift,3.5368,2.6851,4.4153,any large move,long,1,trees,0.0184,15394
+price,skill_gain,1.6098,1.0332,2.1305,any large move,long,1,trees,0.0184,15394
+price,auc_gain,0.2447,0.2071,0.2804,any large move,long,1,trees,0.0184,15394
+price+pressure,skill_gain,-0.0499,-0.2491,0.1784,any large move,long,1,trees,0.0184,15394
+price+pressure,auc_gain,-0.004,-0.0129,0.0041,any large move,long,1,trees,0.0184,15394
+average,skill,0.0,0.0,0.0,any large move,long,4,logistic,0.0702,15391
+average,auc,0.5064,0.4863,0.5264,any large move,long,4,logistic,0.0702,15391
+average,lift,0.7961,0.5387,1.352,any large move,long,4,logistic,0.0702,15391
+price,skill,2.8725,1.1398,4.5467,any large move,long,4,logistic,0.0702,15391
+price,auc,0.6848,0.6478,0.723,any large move,long,4,logistic,0.0702,15391
+price,lift,2.7402,2.1129,3.3135,any large move,long,4,logistic,0.0702,15391
+price+pressure,skill,2.8182,0.6001,5.0523,any large move,long,4,logistic,0.0702,15391
+price+pressure,auc,0.6861,0.6496,0.7221,any large move,long,4,logistic,0.0702,15391
+price+pressure,lift,3.0364,2.3591,3.7448,any large move,long,4,logistic,0.0702,15391
+price,skill_gain,2.8725,1.1398,4.5467,any large move,long,4,logistic,0.0702,15391
+price,auc_gain,0.1784,0.1331,0.2202,any large move,long,4,logistic,0.0702,15391
+price+pressure,skill_gain,-0.0544,-0.7898,0.664,any large move,long,4,logistic,0.0702,15391
+price+pressure,auc_gain,0.0014,-0.0056,0.0078,any large move,long,4,logistic,0.0702,15391
+average,skill,0.0,0.0,0.0,any large move,long,4,trees,0.0702,15391
+average,auc,0.5064,0.4863,0.5264,any large move,long,4,trees,0.0702,15391
+average,lift,0.7961,0.5387,1.352,any large move,long,4,trees,0.0702,15391
+price,skill,4.2308,2.8261,5.9364,any large move,long,4,trees,0.0702,15391
+price,auc,0.6942,0.6616,0.729,any large move,long,4,trees,0.0702,15391
+price,lift,3.4437,2.7422,4.0366,any large move,long,4,trees,0.0702,15391
+price+pressure,skill,4.3822,2.6166,6.3465,any large move,long,4,trees,0.0702,15391
+price+pressure,auc,0.6987,0.6664,0.7325,any large move,long,4,trees,0.0702,15391
+price+pressure,lift,3.3141,2.7108,3.9303,any large move,long,4,trees,0.0702,15391
+price,skill_gain,4.2308,2.8261,5.9364,any large move,long,4,trees,0.0702,15391
+price,auc_gain,0.1879,0.1441,0.2281,any large move,long,4,trees,0.0702,15391
+price+pressure,skill_gain,0.1514,-0.6145,0.7775,any large move,long,4,trees,0.0702,15391
+price+pressure,auc_gain,0.0044,-0.0059,0.0149,any large move,long,4,trees,0.0702,15391
+average,skill,0.0,0.0,0.0,any large move,long,24,logistic,0.3503,15391
+average,auc,0.5137,0.4849,0.5453,any large move,long,24,logistic,0.3503,15391
+average,lift,0.8834,0.5773,1.4003,any large move,long,24,logistic,0.3503,15391
+price,skill,1.5835,-2.8459,6.3591,any large move,long,24,logistic,0.3503,15391
+price,auc,0.5887,0.5319,0.6433,any large move,long,24,logistic,0.3503,15391
+price,lift,1.674,1.3424,2.017,any large move,long,24,logistic,0.3503,15391
+price+pressure,skill,1.5814,-3.4492,6.7185,any large move,long,24,logistic,0.3503,15391
+price+pressure,auc,0.5915,0.535,0.6457,any large move,long,24,logistic,0.3503,15391
+price+pressure,lift,1.7668,1.4568,2.0982,any large move,long,24,logistic,0.3503,15391
+price,skill_gain,1.5835,-2.8459,6.3591,any large move,long,24,logistic,0.3503,15391
+price,auc_gain,0.075,0.013,0.1344,any large move,long,24,logistic,0.3503,15391
+price+pressure,skill_gain,-0.0021,-1.0471,1.0634,any large move,long,24,logistic,0.3503,15391
+price+pressure,auc_gain,0.0028,-0.0053,0.0109,any large move,long,24,logistic,0.3503,15391
+average,skill,0.0,0.0,0.0,any large move,long,24,trees,0.3503,15391
+average,auc,0.5137,0.4849,0.5453,any large move,long,24,trees,0.3503,15391
+average,lift,0.8834,0.5773,1.4003,any large move,long,24,trees,0.3503,15391
+price,skill,-0.1849,-4.7339,4.4858,any large move,long,24,trees,0.3503,15391
+price,auc,0.5625,0.5075,0.6145,any large move,long,24,trees,0.3503,15391
+price,lift,1.6295,1.2332,2.056,any large move,long,24,trees,0.3503,15391
+price+pressure,skill,1.383,-2.9365,6.0174,any large move,long,24,trees,0.3503,15391
+price+pressure,auc,0.5797,0.5253,0.6331,any large move,long,24,trees,0.3503,15391
+price+pressure,lift,1.7557,1.3932,2.1589,any large move,long,24,trees,0.3503,15391
+price,skill_gain,-0.1849,-4.7339,4.4858,any large move,long,24,trees,0.3503,15391
+price,auc_gain,0.0489,-0.0113,0.1042,any large move,long,24,trees,0.3503,15391
+price+pressure,skill_gain,1.5679,0.3244,2.6772,any large move,long,24,trees,0.3503,15391
+price+pressure,auc_gain,0.0171,0.0021,0.0304,any large move,long,24,trees,0.3503,15391

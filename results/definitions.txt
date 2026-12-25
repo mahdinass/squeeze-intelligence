@@ -1,0 +1,22 @@
+1744 large hourly moves, 439 very forced
+
+                     trait   auc   low  high  long  short   BTC   ETH   SOL
+              size of move 0.601 0.568 0.630 0.601  0.599 0.591 0.586 0.625
+         positions closing 0.506 0.476 0.533 0.535  0.480 0.509 0.490 0.516
+steepest 15-minute closing 0.539 0.508 0.571 0.574  0.503 0.530 0.542 0.544
+      one-sided order flow 0.594 0.560 0.627 0.608  0.590 0.506 0.638 0.629
+                    volume 0.586 0.553 0.617 0.581  0.591 0.595 0.549 0.611
+              premium jump 0.537 0.501 0.571 0.513  0.559 0.537 0.541 0.536
+funding crowded beforehand 0.509 0.465 0.559 0.497  0.511 0.482 0.510 0.536
+price gave part of it back 0.554 0.521 0.588 0.546  0.567 0.507 0.565 0.589
+        size and positions 0.598 0.563 0.632 0.597  0.599 0.586 0.593 0.617
+ size and steepest closing 0.592 0.559 0.623 0.591  0.592 0.585 0.580 0.612
+                all traits 0.649 0.615 0.678 0.652  0.647 0.573 0.680 0.691
+
+Forced share of volume (median), by rule
+all large moves                  n= 1744 median 0.08%  very forced 25% [23, 28]
+positions closing > 2 (spec)     n=  341 median 0.13%  very forced 31% [26, 36]
+positions closing > 1            n=  613 median 0.10%  very forced 28% [24, 32]
+closing > 2, flow > 1 (strict)   n=  197 median 0.17%  very forced 38% [32, 45]
+top fifth, steepest closing      n=  349 median 0.13%  very forced 31% [26, 35]
+top fifth, all traits            n=  349 median 0.15%  very forced 42% [36, 48]

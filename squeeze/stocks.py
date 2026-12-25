@@ -105,7 +105,15 @@ def download_yahoo(symbols: list[str], refresh: bool = False) -> int:
     end = int(pd.Timestamp.now(tz="UTC").timestamp())
     query = f"period1={start}&period2={end}&interval=1d&events=split"
     return _parallel(
-        [(f"{YAHOO}/{urllib.parse.quote(s)}?{query}", RAW / f"yahoo/{s}.json") for s in symbols],
+        [
+            (
+                f"{YAHOO}/{urllib.parse.quote(s)}?{query}",
+                RAW / f"yahoo/{s}.json",
+                "Mozilla/5.0",
+                refresh,
+            )
+            for s in symbols
+        ],
         workers=6,
     )
 

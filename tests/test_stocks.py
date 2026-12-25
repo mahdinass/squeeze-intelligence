@@ -76,3 +76,14 @@ def test_earlier_ticker_holder_is_kept_apart():
     dates = pd.Series(pd.to_datetime(["2020-01-01", "2023-01-01", "2020-01-01"]))
     first = pd.Series({"A": pd.Timestamp("2022-01-01")})
     assert list(stocks.mark_earlier_holder(symbols, dates, first)) == ["A~", "A", "B"]
+
+
+def test_refresh_replaces_a_saved_file(tmp_path):
+    source, saved = tmp_path / "source.json", tmp_path / "saved" / "A.json"
+    source.write_text("old")
+    assert stocks.fetch(source.as_uri(), saved)
+    source.write_text("new")
+    stocks.fetch(source.as_uri(), saved)
+    assert saved.read_text() == "old"
+    stocks.fetch(source.as_uri(), saved, refresh=True)
+    assert saved.read_text() == "new"

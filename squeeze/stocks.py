@@ -129,7 +129,7 @@ def download_sec_prices(last_day: dt.date) -> int:
     found = 0
     for month in pd.period_range(FIRST_DAY, last_day, freq="M"):
         for half in "ab":
-            name = f"cnsfails{month:%Y%m}{half}.zip"
+            name = f"cnsfails{month.strftime('%Y%m')}{half}.zip"
             url = SEC_MOVED.get(name, f"{SEC}/{name}")
             found += fetch(url, RAW / "sec" / name, f"squeeze-research {contact}")
             time.sleep(0.2)

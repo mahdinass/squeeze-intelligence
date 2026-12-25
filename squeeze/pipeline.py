@@ -91,11 +91,12 @@ def walk_forward(
     """Out-of-sample forecasts for every feature set.
 
     'blend' averages the linear and tree models on the log-odds scale. 'calibrated' then
-    recalibrates the blend using only folds that ended before the current one began.
+    recalibrates the blend using only folds that ended before the current one began. Hours whose
+    outcome is unknown or undefined (NaN) are forecast, but never learned from.
     """
     output = []
     for start, stop in folds(end):
-        train = rows[rows.index < start - EMBARGO]
+        train = rows[(rows.index < start - EMBARGO) & rows["target"].notna()]
         test = rows[(rows.index >= start) & (rows.index < stop)]
         keep = test[["coin", "regime", "target"]].copy()
         average = train.groupby("coin")["target"].mean()
@@ -110,7 +111,7 @@ def walk_forward(
             calibrated = keep[f"blend|{name}"].to_numpy()
             if output:
                 past = pd.concat(output)
-                past = past[past.index < start - EMBARGO]
+                past = past[(past.index < start - EMBARGO) & past["target"].notna()]
                 calibrated = recalibrate(
                     past[f"blend|{name}"].to_numpy(), past["target"].to_numpy(), calibrated
                 )

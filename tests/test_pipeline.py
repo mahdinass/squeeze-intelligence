@@ -36,3 +36,18 @@ def test_walk_forward_ignores_outcomes_from_the_future():
     forecasts = [pipeline.walk_forward(r, {"x": ["x"]}, end) for r in (rows, changed)]
     a, b = (f.filter(like="|").to_numpy() for f in forecasts)
     assert np.allclose(a, b)
+
+
+def test_hours_without_an_outcome_are_forecast_but_not_learned_from():
+    rng = np.random.default_rng(0)
+    index = pd.date_range("2022-01-01", "2022-12-31 23:00", freq="1h")
+    rows = pd.DataFrame({"x": rng.normal(size=len(index))}, index=index)
+    rows["target"] = (rng.random(len(index)) < 0.1).astype(float)
+    rows["coin"], rows["regime"] = "BTC", "calm"
+    gaps = rng.random(len(index)) < 0.3
+    with_gaps = rows.assign(target=rows["target"].mask(gaps))
+    end = pd.Timestamp("2023-01-01")
+    every_hour = pipeline.walk_forward(with_gaps, {"x": ["x"]}, end)["blend|x"]
+    only_known = pipeline.walk_forward(with_gaps.dropna(), {"x": ["x"]}, end)["blend|x"]
+    assert every_hour.notna().all()
+    assert np.allclose(every_hour[only_known.index], only_known)

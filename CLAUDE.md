@@ -8,8 +8,9 @@
 
 ## Research rules
 
-- Data from 2025-01-01 onward is the final test. It is used once, at the end of phase 1.
-  `squeeze.data.load` hides it by default. Do not pass `include_final_test=True` while exploring.
+- Data from 2025-01-01 to 2026-11-30 was the final test of phase 1 and has been used
+  (docs/final-test-plan.md). `squeeze.data.load` still hides it by default. Never tune anything on it:
+  a fair test of a new idea needs data from December 2026 onward.
 - Features may only use information available at the time of the forecast.
 - Report negative and inconclusive results as plainly as positive ones.
 - Keep the direction open: when a finding suggests a better approach, write it down and propose it.

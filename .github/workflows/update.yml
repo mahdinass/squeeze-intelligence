@@ -1,0 +1,55 @@
+name: update dashboard
+# Fetches new data, rebuilds the dashboard and saves the week's stock forecasts. Uses no Claude tokens.
+# The finished dashboard is at the bottom of each run's page, as a download called "dashboard".
+on:
+  schedule:
+    - cron: "17 8 * * 6" # Saturdays, 09:17 in Oslo in winter and 10:17 in summer
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .
+      - name: Restore downloads from earlier runs
+        id: downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+      - name: Download and rebuild
+        run: scripts/update.sh
+        env:
+          # Optional. Without it, prices for most delisted companies are left out.
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      - name: Save downloads for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: dashboard/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Save the week's forecasts
+        run: |
+          git add forecasts
+          if git diff --cached --quiet; then echo "No new week"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Save this week's stock forecasts"
+          git pull --rebase
+          git push

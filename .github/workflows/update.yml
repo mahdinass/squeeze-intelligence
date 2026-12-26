@@ -4,6 +4,8 @@ name: update dashboard
 on:
   schedule:
     - cron: "17 8 * * 6" # Saturdays, 09:17 in Oslo in winter and 10:17 in summer
+    # GitHub sometimes skips a scheduled run, so try again later. A second run changes nothing already saved.
+    - cron: "43 13 * * 6"
   workflow_dispatch:
 permissions:
   contents: write

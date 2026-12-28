@@ -1,6 +1,7 @@
 name: update dashboard
 # Fetches new data, rebuilds the dashboard and saves the week's stock forecasts. Uses no Claude tokens.
-# The finished dashboard is at the bottom of each run's page, as a download called "dashboard".
+# The public version of the dashboard, without stock prices, is at the bottom of each run's page as a
+# download. It is also published as a website once GitHub Pages is on: Settings > Pages > Source > GitHub Actions.
 on:
   schedule:
     - cron: "17 8 * * 6" # Saturdays, 09:17 in Oslo in winter and 10:17 in summer
@@ -9,11 +10,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency: update
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,15 +48,36 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard
-          path: dashboard/
+          path: site/ # never dashboard/, which holds prices that may not be republished
           retention-days: 30
           if-no-files-found: error
-      - name: Save the week's forecasts
+      - name: Save the week's forecasts and paper trades
         run: |
-          git add forecasts
-          if git diff --cached --quiet; then echo "No new week"; exit 0; fi
+          git add forecasts results/paper_trading.txt
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Save this week's stock forecasts"
+          git commit -m "Save this week's forecasts and paper trades"
           git pull --rebase
           git push
+      - name: Is GitHub Pages on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then on=true; else on=false; fi
+          echo "on=$on" >> "$GITHUB_OUTPUT"
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+  publish:
+    needs: update
+    if: needs.update.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

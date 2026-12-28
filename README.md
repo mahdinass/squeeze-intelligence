@@ -102,10 +102,10 @@ The code is under the [MIT licence](LICENSE). The data is not ours, and has its 
 calculated from it may only be shared non-commercially, with credit and under the same licence.
 [Data sources](docs/data-sources.md) has the details. The data itself is not in this repository.
 
-## Who made this
+## Team
 
-[Mahdi Nasser](https://github.com/mahdinass) started the project. Two friends are joining to work on the economics
-side, and will be credited here with their parts.
+- **[Mahdi Nasser](https://github.com/mahdinass):** responsible for the technical side
+- **Teammate 1:** to be added
+- **Teammate 2:** to be added
 
-**Use of AI:** most of the code, analysis and text was produced with Claude Code, an AI coding assistant. Mahdi set the
-goals and questions, chose the markets and approved the plan.
+**AI use:** AI agents were used extensively as a sparring partner and implementer.

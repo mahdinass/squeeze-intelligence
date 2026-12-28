@@ -49,7 +49,7 @@ Yes, except at the very top, where it is too confident. Read a stated 30% as clo
 
 ## Limits
 
-- **The rule is unchecked.** Nobody has compared these days with real bids and asks yet. That check matters most.
+- **The rule is a stand-in.** A later check found that gaps between real bids and asks were wider on these days, though often only mildly ([finding 09](09-real-quotes.md)).
 - **Many failed companies are missing.** The forecast needs daily highs, lows and volume, which the SEC files lack.
 - Companies are those that were heavily shorted at some point since 2018, so quieter ones are left out.
 - The model does not know about holidays, earnings dates or news.

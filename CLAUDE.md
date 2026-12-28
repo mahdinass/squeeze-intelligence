@@ -4,6 +4,7 @@
 
 - Never list Claude as an author or co-author. No `Co-Authored-By: Claude` trailers, no
   "Generated with Claude Code" lines and no Claude session links in commits or pull requests.
+- The README says openly that AI was used. Keep that statement accurate.
 - Commits are authored and committed by the person whose work it is, using their own GitHub identity.
 
 ## Research rules
@@ -19,7 +20,8 @@
 
 - Build the dataset: `python scripts/build_dataset.py`
 - Refresh everything and rebuild the dashboard: `scripts/update.sh`
+- The public website is site/, written by scripts/build_site.py. Never publish dashboard/, which holds Yahoo prices.
 - Files in `forecasts/` are a dated record. Never change or delete one.
-- Experiments: see the README
+- Experiments: docs/reproduce.md
 - Tests: `pytest`
 - Lint: `ruff check . && ruff format --check .`

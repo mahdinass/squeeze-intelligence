@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Squeeze monitor</title>
-<meta name="claude:search" content="A detector and classifier for short, long, volatility and liquidity squeezes in heavily shorted US stocks, S&amp;P 500 and Nasdaq-100 companies, the two indexes, Bitcoin, Ether and Solana. Every large move is sorted into squeeze, partial or ordinary, with the evidence shown. Filter by month, open a move to see price beside positions closing, check a watchlist of what is most at risk now, and read the track record. Yellow title band on white, with one large chart. Also: short squeeze scanner, risk gauge, liquidation monitor.">
+<meta name="description" content="A detector and classifier for short, long, volatility and liquidity squeezes in heavily shorted US stocks, S&amp;P 500 and Nasdaq-100 companies, the two indexes, Bitcoin, Ether and Solana. Every large move is sorted into squeeze, partial or ordinary, with the evidence shown. Filter by month, open a move to see price beside positions closing, check a watchlist of what is most at risk now, and read the track record. Yellow title band on white, with one large chart. Also: short squeeze scanner, risk gauge, liquidation monitor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
 /* Yellow marks a detected squeeze, like a highlighter. */
@@ -195,7 +195,7 @@ header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:1
       <input class="find" type="search" id="wFind" placeholder="Company or ticker" aria-label="Find a company on the watchlist">
     </div>
     <div class="split">
-      <div><table class="pick" id="wTable"><thead><tr><th>Company</th><th>Chance of a jump</th><th>Days to buy back</th><th class="wide">Price</th></tr></thead><tbody></tbody></table><p class="empty" id="wEmpty" hidden>No heavily shorted company matches that week.</p><button type="button" class="btn more" id="wMore">Show more</button></div>
+      <div><table class="pick" id="wTable"><thead><tr><th>Company</th><th>Chance of a jump</th><th>Days to buy back</th><th class="wide" id="wPriceHead">Price</th></tr></thead><tbody></tbody></table><p class="empty" id="wEmpty" hidden>No heavily shorted company matches that week.</p><button type="button" class="btn more" id="wMore">Show more</button></div>
       <div class="detail" id="wDetail">
         <h2 id="wName"></h2><p id="wSay"></p>
         <div class="plot"><svg class="chart" id="wChart" height="430" tabindex="0" role="img" aria-label="Weekly price and chance of a jump. Arrow keys move through the weeks."></svg></div>
@@ -262,7 +262,7 @@ header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:1
   </div>
 </section>
 
-<footer class="small soft"><p id="source"></p><p>Research, not trading advice.</p></footer>
+<footer class="small soft"><p id="source"></p><p>Research, not trading advice. <a href="https://github.com/mahdinass/squeeze-intelligence">Code, method and results</a>.</p></footer>
 </main>
 <script src="data.js"></script>
 <script src="stocks.js"></script>
@@ -270,6 +270,8 @@ header .wrap{gap:4px 16px;justify-content:space-between}nav{order:3;flex-basis:1
 {
 const $=id=>document.getElementById(id),D=window.SQUEEZE,K=window.STOCKS,W=K.weeks,lastW=W.length-1;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* scripts/build_site.py takes the stock prices and share counts out of the public version. */
+const noPrices=!!K.noPrices,left='Price charts are left out of this public version, because the price data may not be republished.';
 const names={BTC:'Bitcoin',ETH:'Ether',SOL:'Solana'},ticker=s=>s.replace('~','');
 const date=(t,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...(o||{day:'numeric',month:'short',year:'numeric'})}).format(new Date(t));
 const clock=t=>date(t,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -469,6 +471,7 @@ const drawMove=s=>{
     $('qNote').textContent='The marked area is the hour of the move. The upright line on each bar is what the rule needs. Normal is the usual hourly variation over the past 30 days.';
     o={n:s.price.length,bands:[[11,12]],axis:i=>date(h(i),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),when:i=>clock(h(i))+' UTC',panels:[{label:'Price',v:s.price,fmt:money,unit:'price',size:3},T==='liquidity'?{label:`${up?'Sell':'Buy'} orders left near the price, % of normal`,v:s.book,fmt:share,unit:'left',size:2,zero:true}:{label:`Open positions, in ${s.symbol}`,v:s.open,fmt:big,unit:'open',size:2}]};
   }
+  const bare=st&&noPrices;$('qChart').parentElement.hidden=bare;if(bare){$('qNote').textContent=left;return}
   $('qChart').setAttribute('aria-label',`${$('qName').textContent}. ${$('qSay').textContent} Arrow keys read out values.`);
   plot('qChart',{...o,fill:s.class==='squeeze'?'var(--mark)':'var(--tint)',at:null,h:null,hover:false});
 };
@@ -496,15 +499,16 @@ const drawWatch=()=>{
   $('wTitle').textContent=`${high} of ${ranked.length.toLocaleString('en-US')} heavily shorted ${scope?indexName[scope]+' ':''}companies ${high===1?'is':'are'} at high risk of a jump`;
   $('wSub').textContent=`A jump is a rise of 25% within two weeks. High risk means at least ${pct(K.typical*5)}, five times the usual chance. The stock market is ${words[K.market.regime[i]]}.${scope?' '+asOf:''}`;$('wScope').value=scope;
   $('wWeek').value=i;$('wPrev').disabled=!i;$('wNext').disabled=i===lastW;
-  $('wTable').tBodies[0].innerHTML=list.slice(0,S.w.rows).map(s=>`<tr data-id="${esc(s)}" aria-selected="${s===S.w.sym}"><td><button type="button"><b>${esc(ticker(s))}</b><span class="soft">${esc(C[s].n)}</span></button></td><td><b>${pct(C[s].c[i])}</b></td><td>${C[s].d[i]==null?'–':(C[s].d[i]/10).toFixed(1)}</td><td class="wide">${money(C[s].p[i])}</td></tr>`).join('');
+  $('wTable').tBodies[0].innerHTML=list.slice(0,S.w.rows).map(s=>`<tr data-id="${esc(s)}" aria-selected="${s===S.w.sym}"><td><button type="button"><b>${esc(ticker(s))}</b><span class="soft">${esc(C[s].n)}</span></button></td><td><b>${pct(C[s].c[i])}</b></td><td>${C[s].d[i]==null?'–':(C[s].d[i]/10).toFixed(1)}</td>${noPrices?'':`<td class="wide">${money(C[s].p[i])}</td>`}</tr>`).join('');
   $('wTable').hidden=!list.length;$('wEmpty').hidden=!!list.length;$('wMore').hidden=list.length<=S.w.rows;$('wMore').textContent=`Show more of ${list.length.toLocaleString('en-US')}`;
   const s=S.w.sym,c=C[s],mine=stockMoves.filter(q=>q.symbol===s&&q.class==='squeeze');
   $('wName').textContent=`${c.n} (${ticker(s)})`;
   $('wSay').textContent=c.c[i]==null?`Not among the heavily shorted companies in the week to ${date(W[i])}.`:`${pct(c.c[i])} chance of a 25% rise within two weeks, ${(c.c[i]/K.typical).toFixed(1)} times the usual.`;
-  $('wFacts').innerHTML=[[money(c.p[i]),'Price, adjusted for splits'],[c.d[i]==null?'–':(c.d[i]/10).toFixed(1)+' days','Of normal trading to buy back all shares sold short'],[c.h[i]==null?'–':sign(c.h[i]),'Change in shares short at the latest count'],[mine.length,mine.length===1?'Squeeze detected since 2024':'Squeezes detected since 2024']].map(([v,l])=>`<div><dd>${v}</dd><dt>${l}</dt></div>`).join('');
+  $('wFacts').innerHTML=[...(noPrices?[]:[[money(c.p[i]),'Price, adjusted for splits']]),[c.d[i]==null?'–':(c.d[i]/10).toFixed(1)+' days','Of normal trading to buy back all shares sold short'],[c.h[i]==null?'–':sign(c.h[i]),'Change in shares short at the latest count'],[mine.length,mine.length===1?'Squeeze detected since 2024':'Squeezes detected since 2024']].map(([v,l])=>`<div><dd>${v}</dd><dt>${l}</dt></div>`).join('');
   const week=t=>{const k=W.findIndex(w=>w>=t);return k<0?lastW:k};
-  plot('wChart',{n:W.length,at:i,go:toWeek,bands:mine.map(q=>[week(q.t),week(K.days[Math.min(K.days.length-1,q.first+q.at+10)])]),axis:k=>date(W[k],{month:'short',year:'numeric'}),when:k=>'Week to '+date(W[k]),panels:[{label:'Weekly price',v:c.p,fmt:money,unit:'price',size:3},{label:'Chance of a jump within two weeks',v:c.c,fmt:pct,unit:'chance',size:2,zero:true,min:K.typical*2,ref:K.typical}]});
+  plot('wChart',{n:W.length,at:i,go:toWeek,bands:mine.map(q=>[week(q.t),week(K.days[Math.min(K.days.length-1,q.first+q.at+10)])]),axis:k=>date(W[k],{month:'short',year:'numeric'}),when:k=>'Week to '+date(W[k]),panels:[...(noPrices?[]:[{label:'Weekly price',v:c.p,fmt:money,unit:'price',size:3}]),{label:'Chance of a jump within two weeks',v:c.c,fmt:pct,unit:'chance',size:2,zero:true,min:K.typical*2,ref:K.typical}]});
 };
+$('wPriceHead').hidden=noPrices;if(noPrices)$('wChart').setAttribute('aria-label','Weekly chance of a jump. Arrow keys move through the weeks.');
 $('wWeek').onchange=e=>toWeek(+e.target.value);$('wPrev').onclick=()=>toWeek(S.w.i-1);$('wNext').onclick=()=>toWeek(S.w.i+1);
 $('wFind').oninput=e=>{S.w.find=e.target.value.trim().toLowerCase();S.w.rows=12;drawWatch()};$('wScope').onchange=e=>{setScope(e.target.value);S.w.find='';$('wFind').value='';drawWatch()};$('wMore').onclick=()=>{S.w.rows+=24;drawWatch()};
 $('wTable').tBodies[0].onclick=e=>{const r=e.target.closest('tr');if(!r)return;S.w.sym=r.dataset.id;drawWatch();[...$('wTable').tBodies[0].rows].find(x=>x.dataset.id===S.w.sym).querySelector('button').focus({preventScroll:true});bringUp('wDetail')};
@@ -567,7 +571,7 @@ const show=()=>{
   for(const a of document.querySelectorAll('nav a'))a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   for(const e of document.querySelectorAll('[data-m]'))e.hidden=e.dataset.m!==S.market;
   press('market',S.market);
-  $('source').textContent=S.market==='crypto'?`Data to ${date(at(N-1))}: Binance public archive. Forecasts come from models trained only on earlier data.`:`Data to ${date(W[lastW])}: FINRA short interest, CFTC futures positions, Yahoo prices, and SEC prices for many delisted companies. Forecasts come from models trained only on earlier data.`;
+  $('source').innerHTML=S.market==='crypto'?`Data to ${date(at(N-1))}, from <a href="https://data.binance.vision/">Binance Vision</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, with our own calculations. Forecasts come from models trained only on earlier data.`:`Data to ${date(W[lastW])}: FINRA short interest, CFTC futures positions, Yahoo prices, and SEC prices for many delisted companies. FINRA owns the short interest data. Forecasts come from models trained only on earlier data.${noPrices?' '+left:''}`;
   draws[S.view]();
 };
 $('market').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.market=b.dataset.v;S.q.month='';S.q.rows=12;S.q.class=firstClass();store.set('market',S.market);show()};

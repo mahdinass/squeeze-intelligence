@@ -33,6 +33,16 @@ rebound more than other large falls, by 0.43% (0.10 to 0.77), so the squeeze rul
 real. It is a lead to paper trade, not a signal to put money on. See the
 [plan and results](signal-plan.md).
 
+## Can we see when a stock gets hard to trade?
+
+**Partly.** In a liquidity squeeze the price jumps because few shares are on offer. In the 5% of companies with the highest
+forecast each week, one followed within five trading days 10.7% of the time, against 3.1% for all companies
+(2020 to 2024, development years). About 9 in 10 warnings were still false.
+
+Real bids and asks back the rule itself: the gap between them was 1.47 times normal on the days it marks
+(1.31 to 1.66), against 1.15 times on days with an equally wide price range. March 2020 lifts that figure, and 2021 to 2024
+gave 1.30. See findings [08](findings/08-stock-liquidity.md) and [09](findings/09-real-quotes.md).
+
 ## How the tests were kept fair
 
 - Every forecast comes from models trained only on earlier data, with a gap in between.
@@ -49,9 +59,10 @@ real. It is a lead to paper trade, not a signal to put money on. See the
 ## What next
 
 Every update saves that week's stock forecasts in `forecasts/` before the outcome is known. After about a year of regular updates
-they give a fresh, fair test. Borrowing fees or options data are the most promising additions, but
+they give a fresh, fair test. The liquidity forecast can be judged after 26 saved weeks. Borrowing fees or options data are the most promising additions, but
 neither is free.
 
 Details: [phase 1 report](phase-1-report.md) and findings [01](findings/01-rules-and-baselines.md),
 [02](findings/02-regimes-and-data-detail.md), [03](findings/03-better-models.md),
-[04](findings/04-final-test.md), [05](findings/05-us-stocks.md), [06](findings/06-stocks-final-test.md).
+[04](findings/04-final-test.md), [05](findings/05-us-stocks.md), [06](findings/06-stocks-final-test.md),
+[07](findings/07-squeeze-types.md), [08](findings/08-stock-liquidity.md), [09](findings/09-real-quotes.md).

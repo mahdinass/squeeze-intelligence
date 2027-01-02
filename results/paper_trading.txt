@@ -1,1 +1,3 @@
-Paper trading from 2026-12-25, data to 2026-12-28: 0 trades
+Paper trading from 2026-12-25, data to 2027-01-02: 1 trades
+Average gain over the coin's usual 24 hours, after costs: -1.24%
+  2026-12-31 16:00 BTC -1.24%
